@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { signOut } from '@/lib/actions/auth'
 import { Creator } from '@/types/database'
-import { Sparkles, LogOut, ExternalLink, Compass, User } from 'lucide-react'
+import { Sparkles, LogOut, User } from 'lucide-react'
 import Link from 'next/link'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -29,7 +29,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <header className="sticky top-0 z-50 glass border-b border-white/5 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-4 sm:gap-6">
-            <Link href="/explore" className="flex items-center gap-2.5 group">
+            <Link href="/dashboard" className="flex items-center gap-2.5 group">
               <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-purple-600/20 border border-purple-500/30 group-hover:border-purple-500 transition-colors">
                 <Sparkles className="w-4 h-4 text-purple-400" />
               </div>
@@ -39,18 +39,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
             </Link>
 
             <div className="flex items-center gap-4">
-              {/* Título (NO botón) según instrucción del usuario */}
-              <span className="text-xs sm:text-sm font-bold text-white tracking-wide border-l border-white/10 pl-4 py-1">
-                Panel del Creador
+              <span className="text-xs sm:text-sm font-bold text-white tracking-wide hidden sm:inline border-l border-white/10 pl-4 py-1">
+                Panel del artista
               </span>
 
-              <Link
-                href="/explore"
-                className="hidden sm:flex items-center gap-1.5 text-xs text-muted-foreground hover:text-white py-1 px-2.5 rounded-lg hover:bg-white/5 transition-colors"
-              >
-                <Compass className="w-3.5 h-3.5 text-purple-400" />
-                <span>Explorar Feed</span>
-              </Link>
             </div>
           </div>
 
@@ -63,7 +55,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                 title="Ir a tu perfil oficial (misma página)"
               >
                 <User className="w-3.5 h-3.5" />
-                <span>Mi Perfil</span>
+                <span>Ver mi página</span>
               </Link>
             )}
 

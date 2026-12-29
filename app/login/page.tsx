@@ -28,7 +28,7 @@ function AuthContainer() {
     }
   }, [searchParams])
 
-  // Registro inmediato: sin esperas de correo ni captchas -> va directo a /explore
+  // Registro inmediato: sin esperas de correo ni captchas -> va directo a su panel
   async function handleRegisterSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setStatus('loading')
@@ -42,15 +42,15 @@ function AuthContainer() {
       setMessage(result.error)
     } else {
       setStatus('success')
-      setMessage('¡Perfil creado con éxito! Entrando al Inicio...')
+      setMessage('¡Perfil creado con éxito! Entrando a tu panel...')
       setTimeout(() => {
-        router.push('/explore')
+        router.push('/dashboard')
         router.refresh()
       }, 600)
     }
   }
 
-  // Login inmediato con contraseña -> va directo a /explore
+  // Login inmediato con contraseña -> va directo a su panel
   async function handlePasswordLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setStatus('loading')
@@ -63,7 +63,7 @@ function AuthContainer() {
       setStatus('error')
       setMessage(result.error)
     } else {
-      router.push('/explore')
+      router.push('/dashboard')
       router.refresh()
     }
   }
@@ -135,7 +135,7 @@ function AuthContainer() {
         /* Formulario de Crear Perfil (Instantáneo, sin esperas de correo ni captchas) */
         <form onSubmit={handleRegisterSubmit} className="space-y-4">
           <div className="text-center mb-2">
-            <h3 className="text-base font-semibold text-white">Crea tu perfil en AURA</h3>
+            <h3 className="text-base font-semibold text-white">Crea tu página de artista</h3>
             <p className="text-xs text-muted-foreground">
               Acceso instantáneo. Podrás cambiar tus datos en cualquier momento.
             </p>
@@ -227,7 +227,7 @@ function AuthContainer() {
           </button>
 
           <p className="text-[11px] text-muted-foreground text-center pt-1">
-            ⚡ Entrada inmediata al Inicio. Sin esperas ni verificaciones por correo.
+            Los fans no necesitan cuenta: solo dejan su correo en la página de su artista.
           </p>
         </form>
       ) : (

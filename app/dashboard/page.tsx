@@ -6,7 +6,7 @@ import { Creator, Fan, EventItem, GalleryItem, BroadcastLog } from '@/types/data
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Panel del Creador | Agenda Creadores',
+  title: 'Panel del artista | Aura',
 }
 
 export default async function DashboardPage() {
@@ -51,9 +51,9 @@ export default async function DashboardPage() {
     <div className="max-w-7xl mx-auto px-4 py-8">
       {/* Welcome header */}
       <div className="mb-8">
-        <h2 className="text-2xl font-bold">Bienvenido, {creator.display_name} 👋</h2>
+        <h2 className="text-2xl font-bold">Hola, {creator.display_name}</h2>
         <p className="text-muted-foreground text-sm mt-1">
-          Gestiona tu perfil, fans, eventos y galería desde aquí.
+          Tu página, tus fans y tus conciertos.
         </p>
       </div>
 

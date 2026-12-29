@@ -3,6 +3,7 @@
 import { Creator } from '@/types/database'
 import { useState } from 'react'
 import { updateProfile } from '@/lib/actions/dashboard'
+import { LINK_FIELDS } from '@/lib/artist-page'
 import { User, Loader2, CheckCircle2, AlertCircle } from 'lucide-react'
 
 interface ProfileEditorProps {
@@ -21,7 +22,7 @@ export function ProfileEditor({ creator }: ProfileEditorProps) {
     const formData = new FormData(e.currentTarget)
     const result = await updateProfile(formData)
     if (result?.error) { setStatus('error'); setMessage(result.error) }
-    else { setStatus('success'); setMessage('Perfil actualizado correctamente.') }
+    else { setStatus('success'); setMessage('Tu página ya se actualizó.') }
     setLoading(false)
   }
 
@@ -30,12 +31,11 @@ export function ProfileEditor({ creator }: ProfileEditorProps) {
     { name: 'bio', label: 'Biografía', placeholder: 'Cuéntales a tus fans quién eres...', required: false, defaultValue: creator.bio || '', textarea: true },
   ]
 
-  const socialFields = [
-    { name: 'instagram', label: 'Instagram', placeholder: 'https://instagram.com/...' },
-    { name: 'tiktok', label: 'TikTok', placeholder: 'https://tiktok.com/@...' },
-    { name: 'youtube', label: 'YouTube', placeholder: 'https://youtube.com/@...' },
-    { name: 'facebook', label: 'Facebook', placeholder: 'https://facebook.com/...' },
-    { name: 'shop', label: 'Tienda (URL)', placeholder: 'https://tienda.tu-dominio.com' },
+  const extraFields = [
+    { name: '_song_title', label: 'Nombre de la canción', type: 'text', placeholder: 'Déjalo vacío si no hay ninguna' },
+    { name: '_song_date', label: 'Fecha en que sale', type: 'date', placeholder: '' },
+    { name: '_song_url', label: 'Enlace para escucharla o guardarla', type: 'url', placeholder: 'https://...' },
+    { name: '_fan_perk', label: 'Qué gana quien se apunta', type: 'text', placeholder: 'Música nueva y conciertos, directo a tu correo.' },
   ]
 
   return (
@@ -68,7 +68,7 @@ export function ProfileEditor({ creator }: ProfileEditorProps) {
         ))}
         
         <div className="space-y-3 pt-2">
-          <label className="text-sm font-medium text-muted-foreground">Foto de perfil (Avatar)</label>
+          <label className="text-sm font-medium text-muted-foreground">Foto principal</label>
           <div className="space-y-2">
             <span className="text-xs text-white/50 block">Opción 1: Subir archivo</span>
             <input
@@ -97,15 +97,33 @@ export function ProfileEditor({ creator }: ProfileEditorProps) {
       </div>
 
       <div className="glass-card p-5 rounded-2xl border border-white/5 space-y-4">
-        <h3 className="font-semibold">Redes sociales y tienda</h3>
-        {socialFields.map(f => (
+        <h3 className="font-semibold">Tu canción nueva y "Avísame"</h3>
+        {extraFields.map(f => (
           <div key={f.name} className="space-y-1.5">
+            <label htmlFor={f.name} className="text-sm font-medium text-muted-foreground">{f.label}</label>
+            <input
+              id={f.name}
+              type={f.type}
+              name={f.name}
+              maxLength={300}
+              placeholder={f.placeholder}
+              defaultValue={social[f.name] || ''}
+              className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 placeholder:text-white/30"
+            />
+          </div>
+        ))}
+      </div>
+
+      <div className="glass-card p-5 rounded-2xl border border-white/5 space-y-4">
+        <h3 className="font-semibold">Música, redes y tienda</h3>
+        {LINK_FIELDS.map(f => (
+          <div key={f.key} className="space-y-1.5">
             <label className="text-sm font-medium text-muted-foreground">{f.label}</label>
             <input
               type="url"
-              name={f.name}
+              name={f.key}
               placeholder={f.placeholder}
-              defaultValue={social[f.name] || ''}
+              defaultValue={social[f.key] || ''}
               className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 placeholder:text-white/30"
             />
           </div>

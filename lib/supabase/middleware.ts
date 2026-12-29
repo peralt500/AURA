@@ -88,7 +88,7 @@ export async function updateSession(request: NextRequest) {
   // Redirigir si ya tiene sesión activa y accede a la portada (/) o al login (/login)
   if (user && isAuthEntryRoute) {
     const url = request.nextUrl.clone()
-    url.pathname = '/explore'
+    url.pathname = '/dashboard'
     return NextResponse.redirect(url)
   }
 

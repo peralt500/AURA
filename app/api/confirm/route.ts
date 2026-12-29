@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
 
   const { data: fan, error } = await supabase
     .from('fans')
-    .select('id, confirmed_at, creators(username)')
+    .select('id, confirmed_at, unsubscribed_at, creators(username)')
     .eq('confirm_token', token)
     .single()
 
@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
     return new NextResponse('Enlace de confirmación inválido o caducado.', { status: 400 })
   }
 
-  if (fan.confirmed_at) {
+  if (fan.confirmed_at && !fan.unsubscribed_at) {
     // Ya estaba confirmado
     const username = (fan.creators as any).username
     return NextResponse.redirect(new URL(`/${username}?confirmed=true`, request.url))
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
   // Actualizar a confirmado
   const { error: updateError } = await supabase
     .from('fans')
-    .update({ confirmed_at: new Date().toISOString() })
+    .update({ confirmed_at: new Date().toISOString(), unsubscribed_at: null })
     .eq('id', fan.id)
 
   if (updateError) {
@@ -55,9 +55,9 @@ export async function GET(request: NextRequest) {
     </head>
     <body>
       <div class="card">
-        <h2>¡Suscripción confirmada! 🎉</h2>
+        <h2>¡Listo, ya estás en la lista!</h2>
         <p>A partir de ahora recibirás las novedades directamente en tu correo.</p>
-        <a href="/${username}">Volver al perfil</a>
+        <a href="/${username}">Volver a la página</a>
       </div>
     </body>
     </html>

@@ -1,79 +1,73 @@
 'use client'
 
-import { useState, useRef } from 'react'
-import { Mail, Loader2, CheckCircle2, AlertCircle, Sparkles } from 'lucide-react'
+import { useState } from 'react'
+import { Bell, Loader2, CheckCircle2 } from 'lucide-react'
 import { captureFan } from '@/lib/actions/fans'
 
 interface FanCaptureFormProps {
   creatorId: string
+  artistName: string
+  perk?: string
 }
 
-export function FanCaptureForm({ creatorId }: FanCaptureFormProps) {
+export function FanCaptureForm({ creatorId, artistName, perk }: FanCaptureFormProps) {
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [message, setMessage] = useState('')
-  const formRef = useRef<HTMLFormElement>(null)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    setStatus('loading')
-    setMessage('')
-
     const formData = new FormData(e.currentTarget)
     formData.append('creatorId', creatorId)
-
-    const result = await captureFan(formData)
-    
-    if (result.success) {
-      setStatus('success')
+    setStatus('loading')
+    try {
+      const result = await captureFan(formData)
+      setStatus(result.success ? 'success' : 'error')
       setMessage(result.message)
-      formRef.current?.reset()
-    } else {
+    } catch {
       setStatus('error')
-      setMessage(result.message)
+      setMessage('No se pudo guardar tu correo. Intenta de nuevo.')
     }
   }
 
+  if (status === 'success') {
+    return (
+      <section id="avisame" role="status" className="rounded-2xl bg-white text-black p-6 flex gap-3">
+        <CheckCircle2 className="w-6 h-6 shrink-0" />
+        <p className="text-lg font-semibold">{message}</p>
+      </section>
+    )
+  }
+
   return (
-    <div className="glass-card p-6 rounded-2xl border border-white/10 w-full max-w-md mx-auto">
-      <div className="text-center mb-6">
-        <h3 className="text-xl font-bold mb-2">¡Únete a la comunidad!</h3>
-        <p className="text-sm text-muted-foreground">Sé el primero en enterarte de nuevas fechas y lanzamientos especiales.</p>
-      </div>
+    <section id="avisame" className="rounded-2xl bg-white text-black p-6">
+      <h2 className="text-2xl font-bold leading-tight">Entérate primero de lo nuevo de {artistName}</h2>
+      <p className="mt-2 text-neutral-700">{perk || 'Música nueva y conciertos, directo a tu correo.'}</p>
 
-      <form ref={formRef} onSubmit={handleSubmit} className="space-y-4 flex flex-col items-center">
-        <div className="relative w-full">
-          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-          <input
-            type="email"
-            name="email"
-            required
-            placeholder="tu@correo.com"
-            className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 text-white placeholder:text-white/40 transition-all"
-            disabled={status === 'loading' || status === 'success'}
-          />
-        </div>
-
+      <form onSubmit={handleSubmit} className="mt-5 space-y-3">
+        <label htmlFor="fan-email" className="sr-only">Tu correo</label>
+        <input
+          id="fan-email"
+          type="email"
+          name="email"
+          required
+          autoComplete="email"
+          placeholder="tu@correo.com"
+          disabled={status === 'loading'}
+          className="w-full h-12 px-4 rounded-xl border border-neutral-400 bg-white text-base text-black placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-black"
+        />
+        {/* Trampa para robots: una persona nunca ve ni llena este campo. */}
+        <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
         <button
           type="submit"
-          disabled={status === 'loading' || status === 'success'}
-          className="w-full py-3 px-4 bg-purple-600 hover:bg-purple-500 disabled:bg-purple-600/50 text-white font-medium rounded-xl transition-all flex items-center justify-center gap-2"
+          disabled={status === 'loading'}
+          className="w-full h-12 rounded-xl bg-black text-white font-semibold flex items-center justify-center gap-2 disabled:opacity-60"
         >
-          {status === 'loading' && <Loader2 className="w-5 h-5 animate-spin" />}
-          {status === 'idle' && 'Suscribirme'}
-          {status === 'error' && 'Intentar de nuevo'}
-          {status === 'success' && '¡Hecho!'}
+          {status === 'loading' ? <Loader2 className="w-5 h-5 animate-spin" /> : <Bell className="w-5 h-5" />}
+          Avísame
         </button>
-
-        {message && (
-          <div className={`flex items-center gap-2 text-sm mt-4 p-3 rounded-xl w-full ${
-            status === 'success' ? 'bg-green-500/10 text-green-400 border border-green-500/20' : 
-            status === 'error' ? 'bg-red-500/10 text-red-400 border border-red-500/20' : ''
-          }`}>
-            {status === 'success' ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
-            <p>{message}</p>
-          </div>
-        )}
+        {status === 'error' && <p role="alert" className="text-sm font-medium text-red-700">{message}</p>}
+        <p className="text-sm text-neutral-600">Sin crear cuenta. Te sales cuando quieras.</p>
       </form>
-    </div>
+    </section>
   )
 }

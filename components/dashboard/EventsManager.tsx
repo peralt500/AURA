@@ -40,13 +40,13 @@ export function EventsManager({ events }: EventsManagerProps) {
       <div className="glass-card p-5 rounded-2xl border border-white/5">
         <h3 className="font-semibold mb-4 flex items-center gap-2">
           <CalendarPlus className="w-4 h-4 text-purple-400" />
-          Agregar evento
+          Agregar concierto
         </h3>
         <form onSubmit={handleCreate} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input
             name="title"
             required
-            placeholder="Nombre del evento"
+            placeholder="Nombre del concierto"
             className="col-span-2 px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 placeholder:text-white/30"
           />
           <input
@@ -77,7 +77,7 @@ export function EventsManager({ events }: EventsManagerProps) {
             className="col-span-2 sm:col-span-1 py-2.5 px-4 bg-purple-600 hover:bg-purple-500 disabled:opacity-60 rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-2"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <CalendarPlus className="w-4 h-4" />}
-            Agregar evento
+            Agregar concierto
           </button>
         </form>
       </div>

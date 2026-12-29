@@ -25,7 +25,6 @@ export function OnboardingForm({ userEmail }: { userEmail?: string }) {
       setError(result.error)
       setLoading(false)
     } else {
-      router.push('/explore')
       router.refresh()
     }
   }
@@ -69,7 +68,7 @@ export function OnboardingForm({ userEmail }: { userEmail?: string }) {
             </label>
             <div className="relative">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
-                localhost:3000/
+                aura/
               </span>
               <input
                 type="text"
@@ -78,7 +77,7 @@ export function OnboardingForm({ userEmail }: { userEmail?: string }) {
                 defaultValue={suggestedUsername}
                 placeholder="bigthemo"
                 disabled={loading}
-                className="w-full pl-36 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 text-white placeholder:text-white/30 lowercase"
+                className="w-full pl-16 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 text-white placeholder:text-white/30 lowercase"
               />
             </div>
             <p className="text-xs text-muted-foreground">

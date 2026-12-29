@@ -71,7 +71,6 @@ export async function signUpUser(formData: FormData) {
   }
 
   // 3. Crear perfil unificado en tabla 'creators'
-  const defaultAvatar = `https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80`
   const { error: creatorError } = await admin
     .from('creators')
     .insert({
@@ -79,7 +78,7 @@ export async function signUpUser(formData: FormData) {
       username,
       display_name: displayName,
       bio: `¡Hola! Soy ${displayName}. Descubre mis enlaces, fechas y novedades aquí en AURA.`,
-      avatar_url: defaultAvatar,
+      avatar_url: null,
       social_links: {},
     } as any)
 
@@ -99,7 +98,6 @@ export async function signUpUser(formData: FormData) {
   }
 
   revalidatePath('/dashboard')
-  revalidatePath('/explore')
   revalidatePath(`/${username}`)
   revalidatePath('/', 'layout')
 
@@ -157,14 +155,13 @@ export async function signInWithPassword(formData: FormData) {
         username: suggestedUsername,
         display_name: displayName,
         bio: `Perfil oficial de ${displayName} en AURA.`,
-        avatar_url: `https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80`,
+        avatar_url: null,
         social_links: {},
       } as any)
     }
   }
 
   revalidatePath('/dashboard')
-  revalidatePath('/explore')
   revalidatePath('/', 'layout')
   return { success: true }
 }

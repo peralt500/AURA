@@ -1,5 +1,4 @@
 import { GalleryItem } from '@/types/database'
-import Image from 'next/image'
 
 interface GalleryProps {
   items: GalleryItem[]
@@ -12,9 +11,9 @@ export function Gallery({ items }: GalleryProps) {
   const sortedItems = [...items].sort((a, b) => a.sort_order - b.sort_order)
 
   return (
-    <div className="w-full max-w-4xl mx-auto space-y-6">
-      <h3 className="text-xl font-bold px-2">Galería</h3>
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+    <div className="space-y-4">
+      <h2 className="text-2xl font-bold text-white">Fotos</h2>
+      <div className="grid grid-cols-2 gap-3">
         {sortedItems.map((item) => (
           <div 
             key={item.id} 
