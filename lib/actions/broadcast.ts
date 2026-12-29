@@ -64,7 +64,7 @@ export async function sendBroadcast(formData: FormData): Promise<BroadcastResult
   // 1. Verificar sesión
   const supabase = createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { error: 'No autenticado.' }
+  if (!user) return { success: false, error: 'No autenticado.' }
 
   const admin = createAdminClient()
 
@@ -75,15 +75,15 @@ export async function sendBroadcast(formData: FormData): Promise<BroadcastResult
     .eq('user_id', user.id)
     .single()
 
-  if (!creatorData) return { error: 'Perfil de creador no encontrado.' }
+  if (!creatorData) return { success: false, error: 'Perfil de creador no encontrado.' }
   const creator = creatorData as any
 
   // 3. Validar inputs
   const subject = formData.get('subject')?.toString()?.trim()
   const body = formData.get('body')?.toString()?.trim()
-  if (!subject || !body) return { error: 'El asunto y el cuerpo son obligatorios.' }
-  if (subject.length > 200) return { error: 'El asunto es demasiado largo (máx. 200 caracteres).' }
-  if (body.length > 10000) return { error: 'El cuerpo es demasiado largo (máx. 10.000 caracteres).' }
+  if (!subject || !body) return { success: false, error: 'El asunto y el cuerpo son obligatorios.' }
+  if (subject.length > 200) return { success: false, error: 'El asunto es demasiado largo (máx. 200 caracteres).' }
+  if (body.length > 10000) return { success: false, error: 'El cuerpo es demasiado largo (máx. 10.000 caracteres).' }
 
   // 4. Obtener destinatarios activos
   const { data: fans } = await admin
@@ -94,45 +94,99 @@ export async function sendBroadcast(formData: FormData): Promise<BroadcastResult
     .is('unsubscribed_at', null)
 
   if (!fans || fans.length === 0) {
-    return { error: 'No hay fans confirmados y activos para enviar.' }
+    return { success: false, error: 'No hay fans confirmados y activos para enviar.' }
   }
 
-  // 5. Enviar en lotes de máximo 100
+  // 5. Configurar Resend
+  if (!process.env.RESEND_API_KEY) {
+    return { success: false, error: 'Falta configurar RESEND_API_KEY en las variables de entorno.' }
+  }
+
   const resend = new Resend(process.env.RESEND_API_KEY)
-  const fromEmail = process.env.RESEND_FROM_EMAIL!
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL!
+  const fromEmail = process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev'
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+  const isSandbox = fromEmail.includes('resend.dev')
 
   let totalSent = 0
   let totalFailed = 0
-  const batchErrors: string[] = []
+  let sandboxUsed = false
+  const sendErrors: string[] = []
 
-  for (let i = 0; i < fans.length; i += BATCH_SIZE) {
-    const batch = fans.slice(i, i + BATCH_SIZE) as any[]
-    const messages = batch.map((fan: any) => {
-      const unsubscribeUrl = `${siteUrl}/api/unsubscribe?token=${fan.unsubscribe_token}`
-      return {
-        from: `${creator.display_name} <${fromEmail}>`,
-        to: fan.email,
-        subject,
-        html: buildEmailHtml(subject, body, unsubscribeUrl, creator.display_name, fromEmail),
-        headers: {
-          'List-Unsubscribe': `<${unsubscribeUrl}>`,
-          'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-        },
-      }
-    })
+  // Enviar en bloques paralelos para alta velocidad y control individual
+  const CHUNK_SIZE = 5
+  for (let i = 0; i < fans.length; i += CHUNK_SIZE) {
+    const chunk = fans.slice(i, i + CHUNK_SIZE) as any[]
+    await Promise.all(
+      chunk.map(async (fan: any) => {
+        const unsubscribeUrl = `${siteUrl}/api/unsubscribe?token=${fan.unsubscribe_token}`
+        const html = buildEmailHtml(subject, body, unsubscribeUrl, creator.display_name, fromEmail)
 
-    try {
-      const result = await resend.batch.send(messages)
-      // Resend devuelve { data: [{ id }] } por batch exitoso
-      if (result.data) {
-        totalSent += batch.length
-      }
-    } catch (batchErr: any) {
-      // Error parcial: contar los fallidos de este lote
-      totalFailed += batch.length
-      batchErrors.push(`Lote ${Math.floor(i / BATCH_SIZE) + 1}: ${batchErr.message}`)
-    }
+        try {
+          const res = await resend.emails.send({
+            from: `${creator.display_name} <${fromEmail}>`,
+            to: fan.email,
+            subject,
+            html,
+            headers: {
+              'List-Unsubscribe': `<${unsubscribeUrl}>`,
+              'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+            },
+          })
+
+          if (!res.error && res.data) {
+            totalSent++
+            return
+          }
+
+          // Manejar restricción de sandbox de Resend
+          const err = res.error as any
+          const isSandboxRestriction =
+            err &&
+            (err.statusCode === 403 ||
+              err.statusCode === 422 ||
+              err.message?.toLowerCase().includes('testing email') ||
+              err.message?.toLowerCase().includes('verify a domain') ||
+              err.message?.toLowerCase().includes('invalid `to` field'))
+
+          if (isSandboxRestriction && isSandbox) {
+            sandboxUsed = true
+            // Extraer el correo autorizado de pruebas de la cuenta de Resend (ej. eternodyb@gmail.com)
+            const match = err?.message?.match(/own email address \(([^)]+)\)/i)
+            const sandboxEmail = match ? match[1] : 'eternodyb@gmail.com'
+
+            const sandboxBanner = `
+              <div style="background: #3b0764; border: 1px solid #7e22ce; border-radius: 8px; padding: 12px; margin-bottom: 20px; font-size: 13px; color: #f3e8ff;">
+                <strong>⚠️ Modo de Pruebas (Sandbox de Resend):</strong><br />
+                Este correo fue generado para tu fan: <strong>${fan.email}</strong>.<br />
+                Resend lo entregó en tu buzón (${sandboxEmail}) porque con <em>${fromEmail}</em> solo se permite enviar a la cuenta propietaria. Para entregar a las bandejas reales de tus fans, añade y verifica tu dominio en <a href="https://resend.com/domains" style="color:#c084fc;text-decoration:underline" target="_blank">resend.com/domains</a>.
+              </div>
+            `
+            const sandboxHtml = html.replace(
+              '<div class="card">',
+              '<div class="card">' + sandboxBanner
+            )
+
+            const testRes = await resend.emails.send({
+              from: `${creator.display_name} <${fromEmail}>`,
+              to: sandboxEmail,
+              subject: `[Para: ${fan.email}] ${subject}`,
+              html: sandboxHtml,
+            })
+
+            if (!testRes.error && testRes.data) {
+              totalSent++
+              return
+            }
+          }
+
+          totalFailed++
+          sendErrors.push(`${fan.email}: ${err?.message || 'Error al enviar'}`)
+        } catch (catchedErr: any) {
+          totalFailed++
+          sendErrors.push(`${fan.email}: ${catchedErr.message || 'Error inesperado'}`)
+        }
+      })
+    )
   }
 
   // 6. Registrar en broadcast_logs
@@ -147,18 +201,28 @@ export async function sendBroadcast(formData: FormData): Promise<BroadcastResult
         sent_at: new Date().toISOString(),
       } as any)
     revalidatePath('/dashboard')
-  }
-
-  if (batchErrors.length > 0) {
+  } else {
     return {
-      success: true,
-      sent: totalSent,
+      success: false,
+      sent: 0,
       failed: totalFailed,
-      error: `Enviados: ${totalSent}. Errores en algunos lotes: ${batchErrors.join('; ')}`,
+      error: sendErrors.length > 0 ? sendErrors[0] : 'No se pudo entregar el correo a ningún fan.',
     }
   }
 
-  return { success: true, sent: totalSent, failed: 0 }
+  let note: string | undefined = undefined
+  if (sandboxUsed) {
+    note = 'Modo Pruebas (Sandbox): Los correos se entregaron a tu buzón de prueba autorizado en Resend (eternodyb@gmail.com). Para que lleguen a los buzones reales de tus fans, verifica un dominio propio en resend.com/domains.'
+  } else if (sendErrors.length > 0) {
+    note = `Algunos correos no se pudieron entregar (${totalFailed}): ${sendErrors.slice(0, 2).join('; ')}`
+  }
+
+  return {
+    success: true,
+    sent: totalSent,
+    failed: totalFailed,
+    error: note,
+  }
 }
 
 export async function getActiveFansCount(creatorId: string): Promise<number> {

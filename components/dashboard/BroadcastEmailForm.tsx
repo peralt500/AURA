@@ -33,14 +33,14 @@ export function BroadcastEmailForm({ activeFansCount, logs }: BroadcastEmailForm
       formData.append('subject', subject)
       formData.append('body', body)
       const result = await sendBroadcast(formData)
-      if (result.success) {
+      if (result.success && (result.sent ?? 0) > 0) {
         setStatus('success')
         setSentCount(result.sent ?? 0)
-        setResultMsg(`¡Enviado exitosamente a ${result.sent} fan${result.sent !== 1 ? 's' : ''}!${result.error ? ` Nota: ${result.error}` : ''}`)
+        setResultMsg(`¡Enviado exitosamente a ${result.sent} fan${result.sent !== 1 ? 's' : ''}!${result.error ? ` (${result.error})` : ''}`)
         setSubject(''); setBody('')
       } else {
         setStatus('error')
-        setResultMsg(result.error || 'Error desconocido al enviar.')
+        setResultMsg(result.error || 'No se pudo entregar el correo a los fans.')
       }
     })
   }

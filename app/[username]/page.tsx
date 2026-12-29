@@ -6,6 +6,7 @@ import { Creator, EventItem, GalleryItem, SocialLinks } from '@/types/database'
 import { Metadata } from 'next'
 import { ArrowLeft, User as UserIcon } from 'lucide-react'
 import { getCreatorStats } from '@/lib/actions/follows'
+import { cookies } from 'next/headers'
 
 interface CreatorPageProps {
   params: {
@@ -68,7 +69,9 @@ export default async function CreatorPage({ params }: CreatorPageProps) {
   const isOwner = Boolean(user && creator.user_id === user.id)
 
   // 3. Obtener estadísticas del creador (fans por correo, seguidores, eventos)
-  const stats = await getCreatorStats(creator.id)
+  const cookieStore = cookies()
+  const clientId = cookieStore.get('aura_client_id')?.value
+  const stats = await getCreatorStats(creator.id, clientId)
 
   // 4. Obtener agenda de eventos
   const { data: events } = await admin

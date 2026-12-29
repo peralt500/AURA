@@ -37,14 +37,29 @@ export function CreatorHeader({
       id = 'client_' + Math.random().toString(36).substring(2, 12)
       localStorage.setItem('aura_client_id', id)
     }
+    // Sincronizar cookie para que el SSR de Next.js reconozca al cliente
+    if (typeof document !== 'undefined') {
+      document.cookie = `aura_client_id=${id}; path=/; max-age=31536000; SameSite=Lax`
+    }
     setClientId(id)
 
-    // Check local follow state as fallback
-    const localFollowing = localStorage.getItem(`aura_following_${creator.id}`)
-    if (localFollowing === 'true') {
-      setIsFollowing(true)
+    // Check local follow state as fallback si el servidor aún no tiene el estado
+    if (!initialFollowing) {
+      const localFollowing = localStorage.getItem(`aura_following_${creator.id}`)
+      if (localFollowing === 'true') {
+        setIsFollowing(true)
+      }
     }
-  }, [creator.id])
+  }, [creator.id, initialFollowing])
+
+  // Sincronizar estado cuando el servidor actualiza o revalida las props
+  useEffect(() => {
+    setIsFollowing(initialFollowing)
+  }, [initialFollowing])
+
+  useEffect(() => {
+    setFollowers(initialFollowersCount)
+  }, [initialFollowersCount])
 
   const handleShare = async () => {
     const url = window.location.href
@@ -68,6 +83,8 @@ export function CreatorHeader({
 
   const handleFollowToggle = () => {
     if (isPending) return
+    const prevFollowing = isFollowing
+    const prevCount = followers
     const nextFollowingState = !isFollowing
     const nextCount = nextFollowingState ? followers + 1 : Math.max(0, followers - 1)
 
@@ -82,6 +99,11 @@ export function CreatorHeader({
         setIsFollowing(res.isFollowing)
         setFollowers(res.followersCount)
         localStorage.setItem(`aura_following_${creator.id}`, res.isFollowing ? 'true' : 'false')
+      } else {
+        // Si el servidor falla, revertir limpiamente
+        setIsFollowing(prevFollowing)
+        setFollowers(prevCount)
+        localStorage.setItem(`aura_following_${creator.id}`, prevFollowing ? 'true' : 'false')
       }
     })
   }

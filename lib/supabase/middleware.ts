@@ -7,9 +7,44 @@ export async function updateSession(request: NextRequest) {
     request,
   })
 
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+  // 1. Si no están configuradas las variables de entorno, evitar colgar la petición
+  if (!supabaseUrl || !supabaseAnonKey) {
+    console.error('Supabase URL or Anon Key is missing in environment variables.')
+    if (request.nextUrl.pathname.startsWith('/dashboard')) {
+      const url = request.nextUrl.clone()
+      url.pathname = '/login'
+      return NextResponse.redirect(url)
+    }
+    return supabaseResponse
+  }
+
+  const isDashboardRoute = request.nextUrl.pathname.startsWith('/dashboard')
+  const isAuthEntryRoute = request.nextUrl.pathname === '/' || request.nextUrl.pathname.startsWith('/login')
+
+  // 2. Verificar si el navegador envió cookies de sesión de Supabase (prefijo 'sb-')
+  const allCookies = request.cookies.getAll()
+  const hasSupabaseCookie = allCookies.some((cookie) => cookie.name.startsWith('sb-'))
+
+  // Optimización: Si no hay cookies y es una página pública (como landing pages o portada),
+  // evitamos hacer una llamada de red a Supabase para responder en < 1ms y evitar timeouts.
+  if (!hasSupabaseCookie && !isDashboardRoute) {
+    return supabaseResponse
+  }
+
+  // Si intenta acceder a /dashboard sin cookies, redirigir a login de inmediato sin esperar red
+  if (!hasSupabaseCookie && isDashboardRoute) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/login'
+    url.searchParams.set('redirectTo', request.nextUrl.pathname)
+    return NextResponse.redirect(url)
+  }
+
   const supabase = createServerClient<Database>(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    supabaseUrl,
+    supabaseAnonKey,
     {
       cookies: {
         getAll() {
@@ -28,13 +63,22 @@ export async function updateSession(request: NextRequest) {
     }
   )
 
-  // Refrescar el token de autenticación
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  // 3. Refrescar el token con timeout de seguridad (máximo 2.5s) para evitar el error 504 de Vercel
+  let user = null
+  try {
+    const getUserPromise = supabase.auth.getUser()
+    const timeoutPromise = new Promise<{ data: { user: null }; error: Error }>((_, reject) =>
+      setTimeout(() => reject(new Error('Supabase auth timeout')), 2500)
+    )
+
+    const result = (await Promise.race([getUserPromise, timeoutPromise])) as any
+    user = result?.data?.user ?? null
+  } catch (error) {
+    console.warn('Error or timeout verifying session in middleware:', error)
+  }
 
   // Protección de rutas privadas: /dashboard
-  if (request.nextUrl.pathname.startsWith('/dashboard') && !user) {
+  if (isDashboardRoute && !user) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     url.searchParams.set('redirectTo', request.nextUrl.pathname)
@@ -42,7 +86,7 @@ export async function updateSession(request: NextRequest) {
   }
 
   // Redirigir si ya tiene sesión activa y accede a la portada (/) o al login (/login)
-  if (user && (request.nextUrl.pathname === '/' || request.nextUrl.pathname.startsWith('/login'))) {
+  if (user && isAuthEntryRoute) {
     const url = request.nextUrl.clone()
     url.pathname = '/explore'
     return NextResponse.redirect(url)
