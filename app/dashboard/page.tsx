@@ -2,7 +2,9 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/server'
 import { DashboardTabs, OnboardingForm } from '@/components/dashboard'
-import { Creator, Fan, EventItem, GalleryItem, BroadcastLog } from '@/types/database'
+import { getDashboardData } from '@/lib/dashboard-data'
+import { getManagedArtists, isLabelOwner } from '@/lib/label'
+import type { Creator } from '@/types/database'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -30,22 +32,7 @@ export default async function DashboardPage() {
 
   const creator = creatorData as unknown as Creator
 
-  // Obtener todos los datos en paralelo
-  const [
-    { data: fans },
-    { data: events },
-    { data: galleryItems },
-    { data: broadcastLogs },
-  ] = await Promise.all([
-    admin.from('fans').select('*').eq('creator_id', creator.id).order('created_at', { ascending: false }),
-    admin.from('events').select('*').eq('creator_id', creator.id).order('event_date', { ascending: true }),
-    admin.from('gallery_items').select('*').eq('creator_id', creator.id).order('sort_order', { ascending: true }),
-    admin.from('broadcast_logs').select('*').eq('creator_id', creator.id).order('sent_at', { ascending: false }),
-  ])
-
-  const now = new Date()
-  const confirmedFansCount = (fans || []).filter((f: Fan) => f.confirmed_at && !f.unsubscribed_at).length
-  const upcomingEventsCount = (events || []).filter((e: EventItem) => new Date(e.event_date) > now).length
+  const artists = isLabelOwner(user.id) ? await getManagedArtists(creator) : undefined
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
@@ -57,15 +44,7 @@ export default async function DashboardPage() {
         </p>
       </div>
 
-      <DashboardTabs
-        creator={creator}
-        fans={(fans || []) as Fan[]}
-        events={(events || []) as EventItem[]}
-        galleryItems={(galleryItems || []) as GalleryItem[]}
-        broadcastLogs={(broadcastLogs || []) as BroadcastLog[]}
-        confirmedFansCount={confirmedFansCount}
-        upcomingEventsCount={upcomingEventsCount}
-      />
+      <DashboardTabs creator={creator} artists={artists} {...await getDashboardData(creator.id)} />
     </div>
   )
 }

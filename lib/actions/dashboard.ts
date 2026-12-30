@@ -5,23 +5,8 @@ import { createAdminClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { uploadImage } from '@/lib/actions/storage'
 import { EXTRA_KEYS, LINK_FIELDS, safeUrl } from '@/lib/artist-page'
+import { getEditableCreatorId } from '@/lib/label'
 import type { Json } from '@/types/database'
-
-async function getCreatorIdForUser(): Promise<string> {
-  const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) throw new Error('No autenticado')
-
-  const admin = createAdminClient()
-  const { data } = await admin
-    .from('creators')
-    .select('id')
-    .eq('user_id', user.id)
-    .single()
-
-  if (!data) throw new Error('Creador no encontrado para este usuario')
-  return (data as any).id as string
-}
 
 // ─── PERFIL INICIAL / ONBOARDING ─────────────────────────────────────────────
 
@@ -81,7 +66,7 @@ export async function createCreatorProfile(formData: FormData) {
 
 export async function createEvent(formData: FormData) {
   try {
-    const creatorId = await getCreatorIdForUser()
+    const creatorId = await getEditableCreatorId(formData.get('creator_id')?.toString())
     const title = formData.get('title')?.toString()
     const eventDate = formData.get('event_date')?.toString()
     const location = formData.get('location')?.toString() || null
@@ -102,9 +87,9 @@ export async function createEvent(formData: FormData) {
   }
 }
 
-export async function deleteEvent(eventId: string) {
+export async function deleteEvent(eventId: string, forCreatorId?: string) {
   try {
-    const creatorId = await getCreatorIdForUser()
+    const creatorId = await getEditableCreatorId(forCreatorId)
     const admin = createAdminClient()
     const { error } = await admin
       .from('events')
@@ -124,7 +109,7 @@ export async function deleteEvent(eventId: string) {
 
 export async function updateProfile(formData: FormData) {
   try {
-    const creatorId = await getCreatorIdForUser()
+    const creatorId = await getEditableCreatorId(formData.get('creator_id')?.toString())
     const displayName = formData.get('display_name')?.toString()
     const bio = formData.get('bio')?.toString() || null
     let avatarUrl = formData.get('avatar_url')?.toString() || null
@@ -189,7 +174,7 @@ export async function updateProfile(formData: FormData) {
 
 export async function addGalleryItem(formData: FormData) {
   try {
-    const creatorId = await getCreatorIdForUser()
+    const creatorId = await getEditableCreatorId(formData.get('creator_id')?.toString())
     let imageUrl = formData.get('image_url')?.toString()
     const caption = formData.get('caption')?.toString() || null
 
@@ -234,9 +219,9 @@ export async function addGalleryItem(formData: FormData) {
   }
 }
 
-export async function deleteGalleryItem(itemId: string) {
+export async function deleteGalleryItem(itemId: string, forCreatorId?: string) {
   try {
-    const creatorId = await getCreatorIdForUser()
+    const creatorId = await getEditableCreatorId(forCreatorId)
     const admin = createAdminClient()
     const { error } = await admin
       .from('gallery_items')

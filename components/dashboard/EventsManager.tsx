@@ -8,10 +8,11 @@ import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 
 interface EventsManagerProps {
+  creatorId: string
   events: EventItem[]
 }
 
-export function EventsManager({ events }: EventsManagerProps) {
+export function EventsManager({ creatorId, events }: EventsManagerProps) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [deletingId, setDeletingId] = useState<string | null>(null)
@@ -20,6 +21,7 @@ export function EventsManager({ events }: EventsManagerProps) {
     e.preventDefault()
     setLoading(true); setError('')
     const formData = new FormData(e.currentTarget)
+    formData.set('creator_id', creatorId)
     const result = await createEvent(formData)
     if (result?.error) setError(result.error)
     else (e.target as HTMLFormElement).reset()
@@ -28,7 +30,7 @@ export function EventsManager({ events }: EventsManagerProps) {
 
   const handleDelete = async (id: string) => {
     setDeletingId(id)
-    await deleteEvent(id)
+    await deleteEvent(id, creatorId)
     setDeletingId(null)
   }
 

@@ -1,13 +1,15 @@
 'use client'
 
 import { useState } from 'react'
-import { Users, Calendar, User, Mail } from 'lucide-react'
+import { Users, Calendar, User, Mail, Mic2 } from 'lucide-react'
 import { Creator, Fan, EventItem, GalleryItem, BroadcastLog } from '@/types/database'
 import { FansListTable } from './FansListTable'
 import { EventsManager } from './EventsManager'
 import { ProfileEditor } from './ProfileEditor'
 import { GalleryManager } from './GalleryManager'
 import { BroadcastEmailForm } from './BroadcastEmailForm'
+import { ArtistsManager } from './ArtistsManager'
+import type { ManagedArtist } from '@/lib/label'
 
 interface DashboardTabsProps {
   creator: Creator
@@ -17,17 +19,21 @@ interface DashboardTabsProps {
   broadcastLogs: BroadcastLog[]
   confirmedFansCount: number
   upcomingEventsCount: number
+  /** El dueño de la disquera está editando la página de otro artista. */
+  managed?: boolean
+  /** Solo llega cuando quien entra es el dueño de la disquera. */
+  artists?: ManagedArtist[]
 }
 
-const tabs = [
-  { id: 'page', label: 'Mi página', icon: User },
-  { id: 'fans', label: 'Mis fans', icon: Users },
-  { id: 'events', label: 'Mis conciertos', icon: Calendar },
-]
-
 export function DashboardTabs({
-  creator, fans, events, galleryItems, broadcastLogs, confirmedFansCount, upcomingEventsCount
+  creator, fans, events, galleryItems, broadcastLogs, confirmedFansCount, upcomingEventsCount, managed = false, artists
 }: DashboardTabsProps) {
+  const tabs = [
+    { id: 'page', label: managed ? 'Página' : 'Mi página', icon: User },
+    { id: 'fans', label: managed ? 'Fans' : 'Mis fans', icon: Users },
+    { id: 'events', label: managed ? 'Conciertos' : 'Mis conciertos', icon: Calendar },
+    ...(artists ? [{ id: 'artists', label: 'Mis artistas', icon: Mic2 }] : []),
+  ]
   const [activeTab, setActiveTab] = useState('page')
 
   return (
@@ -55,7 +61,7 @@ export function DashboardTabs({
       </div>
 
       {/* Tab nav */}
-      <div className="flex gap-1 p-1 bg-white/5 rounded-2xl overflow-x-auto">
+      <div className="grid grid-cols-2 sm:flex gap-1 p-1 bg-white/5 rounded-2xl">
         {tabs.map(tab => {
           const Icon = tab.icon
           return (
@@ -80,16 +86,17 @@ export function DashboardTabs({
         {activeTab === 'page' && (
           <div className="space-y-10">
             <ProfileEditor creator={creator} />
-            <GalleryManager items={galleryItems} />
+            <GalleryManager creatorId={creator.id} items={galleryItems} />
           </div>
         )}
         {activeTab === 'fans' && (
           <div className="space-y-10">
             <FansListTable fans={fans} />
-            <BroadcastEmailForm activeFansCount={confirmedFansCount} logs={broadcastLogs} />
+            <BroadcastEmailForm creatorId={creator.id} activeFansCount={confirmedFansCount} logs={broadcastLogs} />
           </div>
         )}
-        {activeTab === 'events' && <EventsManager events={events} />}
+        {activeTab === 'events' && <EventsManager creatorId={creator.id} events={events} />}
+        {activeTab === 'artists' && artists && <ArtistsManager artists={artists} />}
       </div>
     </div>
   )

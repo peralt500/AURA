@@ -6,10 +6,11 @@ import { addGalleryItem, deleteGalleryItem } from '@/lib/actions/dashboard'
 import { ImagePlus, Trash2, Loader2, AlertCircle } from 'lucide-react'
 
 interface GalleryManagerProps {
+  creatorId: string
   items: GalleryItem[]
 }
 
-export function GalleryManager({ items }: GalleryManagerProps) {
+export function GalleryManager({ creatorId, items }: GalleryManagerProps) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [deletingId, setDeletingId] = useState<string | null>(null)
@@ -18,6 +19,7 @@ export function GalleryManager({ items }: GalleryManagerProps) {
     e.preventDefault()
     setLoading(true); setError('')
     const formData = new FormData(e.currentTarget)
+    formData.set('creator_id', creatorId)
     const result = await addGalleryItem(formData)
     if (result?.error) setError(result.error)
     else (e.target as HTMLFormElement).reset()
@@ -26,7 +28,7 @@ export function GalleryManager({ items }: GalleryManagerProps) {
 
   const handleDelete = async (id: string) => {
     setDeletingId(id)
-    await deleteGalleryItem(id)
+    await deleteGalleryItem(id, creatorId)
     setDeletingId(null)
   }
 

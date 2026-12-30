@@ -8,6 +8,8 @@ const nextConfig = {
       },
     ],
   },
+  // Por defecto Next rechaza archivos de más de 1 MB, y una foto de celular pesa más.
+  experimental: { serverActions: { bodySizeLimit: '6mb' } },
   // El muro tipo red social se quitó: los enlaces viejos llevan a la portada.
   async redirects() {
     return [

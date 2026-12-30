@@ -54,12 +54,12 @@ export default async function CreatorPage({ params }: CreatorPageProps) {
       .select('*')
       .eq('creator_id', creator.id)
       .order('sort_order', { ascending: true }),
-    LABEL.artists.includes(creator.username) ? getLabelArtists() : [],
+    getLabelArtists(),
   ])
 
   const { links, song, fanPerk } = readArtistPage(creator.social_links)
 
-  const others = labelArtists.filter(a => a.username !== creator.username)
+  const others = labelArtists.some(a => a.id === creator.id) ? labelArtists.filter(a => a.id !== creator.id) : []
 
   return (
     <main className="min-h-screen bg-black pb-12">

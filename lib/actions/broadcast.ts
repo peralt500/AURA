@@ -1,6 +1,6 @@
 'use server'
 
-import { createClient } from '@/lib/supabase/server'
+import { getEditableCreatorId } from '@/lib/label'
 import { createAdminClient } from '@/lib/supabase/server'
 import { Resend } from 'resend'
 import { revalidatePath } from 'next/cache'
@@ -61,10 +61,13 @@ interface BroadcastResult {
 }
 
 export async function sendBroadcast(formData: FormData): Promise<BroadcastResult> {
-  // 1. Verificar sesión
-  const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { success: false, error: 'No autenticado.' }
+  // 1. Verificar que la persona puede escribirles a los fans de esta página
+  let creatorId: string
+  try {
+    creatorId = await getEditableCreatorId(formData.get('creator_id')?.toString())
+  } catch (e: any) {
+    return { success: false, error: e.message }
+  }
 
   const admin = createAdminClient()
 
@@ -72,10 +75,10 @@ export async function sendBroadcast(formData: FormData): Promise<BroadcastResult
   const { data: creatorData } = await admin
     .from('creators')
     .select('id, display_name')
-    .eq('user_id', user.id)
+    .eq('id', creatorId)
     .single()
 
-  if (!creatorData) return { success: false, error: 'Perfil de creador no encontrado.' }
+  if (!creatorData) return { success: false, error: 'Página no encontrada.' }
   const creator = creatorData as any
 
   // 3. Validar inputs

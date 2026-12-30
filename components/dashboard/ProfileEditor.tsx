@@ -20,6 +20,7 @@ export function ProfileEditor({ creator }: ProfileEditorProps) {
     e.preventDefault()
     setLoading(true); setStatus('idle')
     const formData = new FormData(e.currentTarget)
+    formData.set('creator_id', creator.id)
     const result = await updateProfile(formData)
     if (result?.error) { setStatus('error'); setMessage(result.error) }
     else { setStatus('success'); setMessage('Tu página ya se actualizó.') }

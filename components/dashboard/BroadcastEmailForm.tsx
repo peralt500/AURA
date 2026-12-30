@@ -11,11 +11,12 @@ import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 
 interface BroadcastEmailFormProps {
+  creatorId: string
   activeFansCount: number
   logs: BroadcastLog[]
 }
 
-export function BroadcastEmailForm({ activeFansCount, logs }: BroadcastEmailFormProps) {
+export function BroadcastEmailForm({ creatorId, activeFansCount, logs }: BroadcastEmailFormProps) {
   const [subject, setSubject] = useState('')
   const [body, setBody] = useState('')
   const [showPreview, setShowPreview] = useState(false)
@@ -30,6 +31,7 @@ export function BroadcastEmailForm({ activeFansCount, logs }: BroadcastEmailForm
     setShowConfirm(false)
     startTransition(async () => {
       const formData = new FormData()
+      formData.append('creator_id', creatorId)
       formData.append('subject', subject)
       formData.append('body', body)
       const result = await sendBroadcast(formData)
