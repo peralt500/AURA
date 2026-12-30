@@ -2,29 +2,29 @@ import { createAdminClient, createClient } from '@/lib/supabase/server'
 import type { Creator } from '@/types/database'
 
 /**
- * La disquera. Su dueño se define con LABEL_OWNER_USER_ID (el id de su usuario en Supabase),
- * no con el nombre ni el correo, para que nadie se haga pasar por él.
+ * La disquera. Su dueño se define con el id de su usuario en Supabase (no es secreto: solo sirve
+ * con la sesión de esa persona abierta) y se puede cambiar con LABEL_OWNER_USER_ID. No se usa el nombre ni el correo, para que nadie se haga pasar por él.
  *
  * La lista de artistas vive en el perfil del dueño, dentro de `social_links`:
  *   _artists: ids de las páginas que él creó, en orden
  *   _artists_hidden: las que por ahora no se muestran en la disquera
  */
+const ownerId = () => process.env.LABEL_OWNER_USER_ID || 'c849213b-0e36-45ff-8b70-f97da1d08453'
+
 export const LABEL = { name: 'Rincon Records', path: '/rincon-records' }
 
 export type LabelArtist = Pick<Creator, 'id' | 'username' | 'display_name' | 'avatar_url'>
 export type ManagedArtist = LabelArtist & { hidden: boolean }
 
 export function isLabelOwner(userId?: string | null) {
-  return Boolean(userId && process.env.LABEL_OWNER_USER_ID && userId === process.env.LABEL_OWNER_USER_ID)
+  return Boolean(userId && userId === ownerId())
 }
 
 export async function getLabelOwner(): Promise<Creator | null> {
-  const ownerId = process.env.LABEL_OWNER_USER_ID
-  if (!ownerId) return null
   const { data, error } = await createAdminClient()
     .from('creators')
     .select('*')
-    .eq('user_id', ownerId)
+    .eq('user_id', ownerId())
     .maybeSingle()
   if (error) console.error('Error leyendo al dueño de la disquera:', error)
   return data as unknown as Creator | null
