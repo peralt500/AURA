@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { uploadImage } from '@/lib/actions/storage'
-import { EXTRA_KEYS, LINK_FIELDS, safeUrl } from '@/lib/artist-page'
+import { EXTRA_KEYS, LINK_FIELDS, safeUrl, withHttps } from '@/lib/artist-page'
 import { getEditableCreatorId } from '@/lib/label'
 import type { Json } from '@/types/database'
 
@@ -145,15 +145,18 @@ export async function updateProfile(formData: FormData) {
         delete socialLinks[key]
         continue
       }
-      const url = safeUrl(value)
-      if (!url) return { error: `El enlace de ${label} no es válido. Debe empezar con https://` }
+      const url = safeUrl(withHttps(value))
+      if (!url || !url.includes('.')) return { error: `El enlace de ${label} no es válido. Cópialo completo desde la app.` }
       socialLinks[key] = url
     }
     for (const key of EXTRA_KEYS) {
       const value = formData.get(key)?.toString().trim().slice(0, 300)
       if (!value) delete socialLinks[key]
-      else if (key === '_song_url' && !safeUrl(value)) return { error: 'El enlace de la canción no es válido.' }
-      else socialLinks[key] = value
+      else if (key === '_song_url') {
+        const url = safeUrl(withHttps(value))
+        if (!url) return { error: 'El enlace de la canción no es válido.' }
+        socialLinks[key] = url
+      } else socialLinks[key] = value
     }
 
     const { error } = await admin

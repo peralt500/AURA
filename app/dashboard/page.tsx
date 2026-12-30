@@ -1,7 +1,6 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
-import { createAdminClient } from '@/lib/supabase/server'
-import { DashboardTabs, OnboardingForm } from '@/components/dashboard'
+import { createClient, createAdminClient } from '@/lib/supabase/server'
+import { DashboardTabs, OnboardingForm, PanelHeader } from '@/components/dashboard'
 import { getDashboardData } from '@/lib/dashboard-data'
 import { getManagedArtists, isLabelOwner } from '@/lib/label'
 import type { Creator } from '@/types/database'
@@ -35,16 +34,9 @@ export default async function DashboardPage() {
   const artists = isLabelOwner(user.id) ? await getManagedArtists(creator) : undefined
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
-      {/* Welcome header */}
-      <div className="mb-8">
-        <h2 className="text-2xl font-bold">Hola, {creator.display_name}</h2>
-        <p className="text-muted-foreground text-sm mt-1">
-          Tu página, tus fans y tus conciertos.
-        </p>
-      </div>
-
+    <>
+      <PanelHeader creator={creator} linkLabel="Ver mi página" />
       <DashboardTabs creator={creator} artists={artists} {...await getDashboardData(creator.id)} />
-    </div>
+    </>
   )
 }

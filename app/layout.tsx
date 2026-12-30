@@ -16,7 +16,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" className={`dark ${display.variable}`}>
-      <body className="bg-background text-foreground min-h-screen selection:bg-purple-600 selection:text-white">
+      <body className="bg-black text-white min-h-screen selection:bg-white selection:text-black">
         {children}
       </body>
     </html>

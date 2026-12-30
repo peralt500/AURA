@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { Loader2, Plus } from 'lucide-react'
 import { addArtist, setArtistVisible } from '@/lib/actions/artists'
 import type { ManagedArtist } from '@/lib/label'
+import { Notice, inputClass, primaryButton, secondaryButton } from './ui'
 
 export function ArtistsManager({ artists }: { artists: ManagedArtist[] }) {
   const router = useRouter()
@@ -34,8 +35,8 @@ export function ArtistsManager({ artists }: { artists: ManagedArtist[] }) {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={handleAdd} className="glass-card p-5 rounded-2xl space-y-3">
-        <label htmlFor="artist-name" className="block font-semibold">Agregar artista</label>
+      <form onSubmit={handleAdd} className="rounded-xl bg-neutral-900 p-5 space-y-4">
+        <label htmlFor="artist-name" className="block text-lg font-semibold">Agregar artista</label>
         <div className="flex flex-col sm:flex-row gap-3">
           <input
             id="artist-name"
@@ -43,39 +44,39 @@ export function ArtistsManager({ artists }: { artists: ManagedArtist[] }) {
             required
             maxLength={60}
             placeholder="Nombre artístico"
-            className="w-full sm:flex-1 h-12 px-4 bg-white/5 border border-white/10 rounded-xl text-base focus:outline-none focus:ring-2 focus:ring-purple-500 placeholder:text-white/40"
+            className={`${inputClass} sm:flex-1`}
           />
           <button
             type="submit"
             disabled={isPending}
-            className="h-12 px-6 bg-purple-600 hover:bg-purple-500 disabled:opacity-60 rounded-xl font-medium flex items-center justify-center gap-2"
+            className={primaryButton}
           >
             {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
             Agregar
           </button>
         </div>
-        <p className="text-sm text-muted-foreground">Después pones su foto y sus enlaces. Nadie lo ve en la disquera hasta que toques "Mostrar".</p>
-        {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
+        <p className="text-sm text-neutral-400">Después pones su foto y sus enlaces. Nadie lo ve en la disquera hasta que toques "Mostrar".</p>
+        {error && <Notice kind="error">{error}</Notice>}
       </form>
 
       {artists.length > 0 && (
         <ul className="space-y-3">
           {artists.map(artist => (
-            <li key={artist.id} className="glass-card p-4 rounded-2xl flex flex-wrap items-center gap-3">
+            <li key={artist.id} className="rounded-xl bg-neutral-900 p-4 flex flex-wrap items-center gap-3">
               <div className="w-12 h-12 rounded-lg overflow-hidden bg-neutral-800 shrink-0">
                 {artist.avatar_url && <img src={artist.avatar_url} alt="" className="w-full h-full object-cover" />}
               </div>
               <div className="flex-1 min-w-[60%] sm:min-w-0">
                 <p className="font-semibold">{artist.display_name}</p>
-                <p className="text-sm text-muted-foreground">{artist.hidden ? 'Escondido' : 'Se ve en la disquera'}</p>
+                <p className="text-sm text-neutral-400">{artist.hidden ? 'Escondido' : 'Se ve en la disquera'}</p>
               </div>
-              <Link href={`/dashboard/artistas/${artist.id}`} className="h-11 px-4 rounded-xl bg-white/10 text-sm font-medium flex flex-1 sm:flex-none justify-center items-center">
+              <Link href={`/dashboard/artistas/${artist.id}`} className={`${secondaryButton} flex-1 sm:flex-none`}>
                 Editar
               </Link>
               <button
                 onClick={() => handleVisible(artist)}
                 disabled={isPending}
-                className="h-11 px-4 flex-1 sm:flex-none rounded-xl bg-white/10 text-sm font-medium disabled:opacity-60"
+                className={`${secondaryButton} flex-1 sm:flex-none`}
               >
                 {artist.hidden ? 'Mostrar' : 'Esconder'}
               </button>

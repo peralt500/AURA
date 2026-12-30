@@ -136,7 +136,9 @@ export async function signInWithPassword(formData: FormData) {
     password,
   })
 
-  if (error) return { error: error.message }
+  if (error) {
+    return { error: error.message.includes('Invalid login credentials') ? 'El correo o la contraseña no coinciden.' : error.message }
+  }
 
   // Asegurar que tenga perfil unificado en creators
   if (data.user) {

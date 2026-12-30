@@ -16,6 +16,11 @@ export const LINK_FIELDS = [
 
 export const EXTRA_KEYS = ['_song_title', '_song_date', '_song_url', '_fan_perk'] as const
 
+/** Quien escribe "instagram.com/algo" sin https:// también acierta. */
+export function withHttps(value: string) {
+  return /^[a-z][a-z0-9+.-]*:/i.test(value) ? value : `https://${value}`
+}
+
 /** Solo acepta enlaces web; descarta cosas como "javascript:". */
 export function safeUrl(value: unknown): string | null {
   if (typeof value !== 'string' || !value.trim()) return null

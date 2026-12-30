@@ -1,137 +1,68 @@
 'use client'
 
-import { Fan } from '@/types/database'
 import { useState } from 'react'
-import { Download, Search, CheckCircle, Clock, XCircle } from 'lucide-react'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
+import { Fan } from '@/types/database'
+import { inputClass, secondaryButton } from './ui'
 
-interface FansListTableProps {
-  fans: Fan[]
-}
-
-export function FansListTable({ fans }: FansListTableProps) {
+export function FansListTable({ fans }: { fans: Fan[] }) {
   const [search, setSearch] = useState('')
 
-  const filtered = fans.filter(f =>
-    f.email.toLowerCase().includes(search.toLowerCase())
-  )
+  const active = fans.filter(f => !f.unsubscribed_at)
+  const confirmed = active.filter(f => f.confirmed_at)
+  const pending = active.length - confirmed.length
+  const filtered = active.filter(f => f.email.toLowerCase().includes(search.toLowerCase()))
 
   const exportCSV = () => {
-    const active = fans.filter(f => f.confirmed_at && !f.unsubscribed_at)
-    const rows = [
-      ['Email', 'Fecha de suscripción'],
-      ...active.map(f => [f.email, f.confirmed_at ? format(new Date(f.confirmed_at), 'yyyy-MM-dd') : ''])
-    ]
-    const csv = rows.map(r => r.join(',')).join('\n')
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a'); a.href = url; a.download = 'fans-confirmados.csv'; a.click()
+    const rows = [['Correo', 'Desde'], ...confirmed.map(f => [f.email, format(new Date(f.confirmed_at!), 'yyyy-MM-dd')])]
+    const url = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' }))
+    const a = document.createElement('a'); a.href = url; a.download = 'mis-fans.csv'; a.click()
     URL.revokeObjectURL(url)
   }
 
-  const getStatus = (fan: Fan) => {
-    if (fan.unsubscribed_at) return 'baja'
-    if (fan.confirmed_at) return 'confirmado'
-    return 'pendiente'
+  if (active.length === 0) {
+    return <p className="text-neutral-400">Todavía no hay fans. Aquí aparecen cuando alguien toca "Avísame" en tu página.</p>
   }
-
-  const statusConfig = {
-    confirmado: { label: 'Confirmado', icon: CheckCircle, className: 'text-green-400 bg-green-400/10' },
-    pendiente: { label: 'Por confirmar', icon: Clock, className: 'text-amber-400 bg-amber-400/10' },
-    baja: { label: 'Baja', icon: XCircle, className: 'text-red-400 bg-red-400/10' },
-  }
-
-  const confirmedCount = fans.filter(f => f.confirmed_at && !f.unsubscribed_at).length
-  const pendingCount = fans.filter(f => !f.confirmed_at && !f.unsubscribed_at).length
-  const unsubCount = fans.filter(f => f.unsubscribed_at).length
 
   return (
     <div className="space-y-4">
-      {pendingCount > 0 && (
-        <p className="p-3.5 rounded-xl bg-white/5 text-sm text-neutral-300">
-          "Por confirmar" es quien dejó su correo y todavía no toca el enlace que le llega. Tus correos solo van a los confirmados.
+      <div className="flex items-end justify-between gap-4">
+        <p className="text-lg">
+          <span className="font-display text-7xl leading-none block">{confirmed.length}</span>
+          {confirmed.length === 1 ? 'fan confirmado' : 'fans confirmados'}
+        </p>
+        {confirmed.length > 0 && <button type="button" onClick={exportCSV} className={secondaryButton}>Descargar lista</button>}
+      </div>
+
+      {pending > 0 && (
+        <p className="text-neutral-400">
+          {pending === 1 ? 'Falta 1 por confirmar: dejó' : `Faltan ${pending} por confirmar: dejaron`} su correo, pero todavía no {pending === 1 ? 'toca' : 'tocan'} el enlace que {pending === 1 ? 'le' : 'les'} llega.
         </p>
       )}
 
-      {/* Stats row */}
-      <div className="grid grid-cols-3 gap-3">
-        {[
-          { label: 'Confirmados', value: confirmedCount, color: 'text-green-400' },
-          { label: 'Por confirmar', value: pendingCount, color: 'text-amber-400' },
-          { label: 'Bajas', value: unsubCount, color: 'text-red-400' },
-        ].map(stat => (
-          <div key={stat.label} className="glass-card p-3 rounded-xl border border-white/5 text-center">
-            <p className={`text-xl font-bold ${stat.color}`}>{stat.value}</p>
-            <p className="text-xs text-muted-foreground">{stat.label}</p>
-          </div>
+      {active.length > 10 && (
+        <input
+          type="search"
+          aria-label="Buscar un correo"
+          placeholder="Buscar un correo"
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          className={inputClass}
+        />
+      )}
+
+      <ul className="rounded-xl bg-neutral-900 divide-y divide-white/10 max-h-96 overflow-y-auto">
+        {filtered.length === 0 && <li className="px-5 py-4 text-neutral-400">Ningún correo coincide.</li>}
+        {filtered.map(fan => (
+          <li key={fan.id} className="px-5 py-3 flex flex-wrap items-center justify-between gap-x-4">
+            <span className="font-medium break-all">{fan.email}</span>
+            <span className="text-sm text-neutral-400">
+              {fan.confirmed_at ? format(new Date(fan.created_at), 'd MMM yyyy', { locale: es }) : 'Por confirmar'}
+            </span>
+          </li>
         ))}
-      </div>
-
-      {/* Controls */}
-      <div className="flex gap-3 items-center">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Buscar por email..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 placeholder:text-white/30"
-          />
-        </div>
-        <button
-          onClick={exportCSV}
-          className="flex items-center gap-2 px-4 py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-sm transition-colors"
-        >
-          <Download className="w-4 h-4" />
-          <span className="hidden sm:inline">Exportar CSV</span>
-        </button>
-      </div>
-
-      {/* Table */}
-      <div className="glass-card rounded-2xl border border-white/5 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-white/10">
-                <th className="text-left px-4 py-3 text-muted-foreground font-medium">Email</th>
-                <th className="text-left px-4 py-3 text-muted-foreground font-medium">Estado</th>
-                <th className="text-left px-4 py-3 text-muted-foreground font-medium hidden sm:table-cell">Registro</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.length === 0 ? (
-                <tr>
-                  <td colSpan={3} className="px-4 py-8 text-center text-muted-foreground">
-                    {search ? 'Sin resultados para esa búsqueda.' : 'Aún no tienes fans registrados.'}
-                  </td>
-                </tr>
-              ) : (
-                filtered.map(fan => {
-                  const status = getStatus(fan)
-                  const cfg = statusConfig[status]
-                  const Icon = cfg.icon
-                  return (
-                    <tr key={fan.id} className="border-b border-white/5 last:border-0 hover:bg-white/3 transition-colors">
-                      <td className="px-4 py-3 font-medium truncate max-w-[180px]">{fan.email}</td>
-                      <td className="px-4 py-3">
-                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${cfg.className}`}>
-                          <Icon className="w-3.5 h-3.5" />
-                          {cfg.label}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground hidden sm:table-cell">
-                        {format(new Date(fan.created_at), 'd MMM yyyy', { locale: es })}
-                      </td>
-                    </tr>
-                  )
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      </ul>
     </div>
   )
 }
