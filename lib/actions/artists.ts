@@ -4,7 +4,7 @@ import { createAdminClient, createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { getLabelOwner, isLabelOwner, readRoster } from '@/lib/label'
 
-const RESERVED = ['dashboard', 'login', 'api', 'explore', 'feed']
+const RESERVED = ['dashboard', 'login', 'api', 'explore', 'feed', 'letras']
 
 async function requireOwner() {
   const { data: { user } } = await createClient().auth.getUser()

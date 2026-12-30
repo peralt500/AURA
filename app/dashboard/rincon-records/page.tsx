@@ -2,8 +2,9 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowUpRight } from 'lucide-react'
-import { ArtistsManager } from '@/components/dashboard'
+import { ArtistsManager, LettersList } from '@/components/dashboard'
 import { createClient } from '@/lib/supabase/server'
+import { getLetters } from '@/lib/letters'
 import { getLabelOwner, getManagedArtists, isLabelOwner, LABEL } from '@/lib/label'
 
 export const metadata: Metadata = { title: `Panel de ${LABEL.name} | Aura` }
@@ -13,7 +14,7 @@ export default async function LabelPanelPage() {
   if (!isLabelOwner(user?.id)) notFound()
   const owner = await getLabelOwner()
   if (!owner) notFound()
-  const artists = await getManagedArtists(owner)
+  const [artists, letters] = await Promise.all([getManagedArtists(owner), getLetters()])
 
   return (
     <div className="max-w-xl mx-auto px-5 pt-6 pb-24">
@@ -24,6 +25,8 @@ export default async function LabelPanelPage() {
           <ArrowUpRight className="w-4 h-4" />
         </Link>
       </header>
+      <LettersList {...letters} />
+      <h2 className="mb-3 text-2xl font-bold">Artistas</h2>
       <ArtistsManager
         owner={{ id: owner.id, username: owner.username, display_name: owner.display_name, avatar_url: owner.avatar_url }}
         artists={artists}

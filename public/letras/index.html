@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Escribe tu rola</title>
+<meta name="claude:search" content="Libreta para que un artista escriba su canción antes de grabar: de qué trata, sentimiento, posibles títulos, intro, verso, coro, puente, outro y referencia. Los bloques se suben, bajan, agregan y quitan. Con partes de varias canciones se arma otra. Cuenta sílabas y marca rimas. Un banco acomoda los versos y coros por parte, género y sentimiento, y una lista junta palabras que riman. Fondo negro, letras grandes. Se guarda en el teléfono.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<base href="/letras/">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
+<style>
+/* Los colores, letras y botones de las páginas de Big Themo y Rincon Records */
+@font-face{font-family:"Bebas Neue";src:url(BebasNeue-Regular.ttf);font-display:swap}
+:root{color-scheme:dark;--card:#171717;--dim:#a3a3a3;--soft:#d4d4d4;--line:#ffffff26}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#000;color:#fff;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}button,a{cursor:pointer}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+main,header{max-width:576px;margin:auto;padding-inline:20px}
+header{display:flex;align-items:center;justify-content:space-between;height:76px}
+header b,h1{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;margin:0}
+header b{font-size:30px;line-height:1}h1{font-size:72px;line-height:.9;margin-top:28px;overflow-wrap:anywhere}
+h2{font-size:24px;line-height:1.25;margin:0}h3{font-size:18px;line-height:1.3;margin:28px 0 4px}
+main{padding-bottom:130px}
+.p{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border:0;border-radius:12px;background:#fff;color:#000;font-weight:600}.p:disabled{opacity:.6}header .p{min-height:44px;border-radius:99px;font-size:14px;padding:0 16px}
+.s{min-height:44px;padding:0 14px;border:0;border-radius:12px;background:#ffffff1a;font-size:15px;font-weight:500}
+.s[aria-pressed=true],.s[aria-current=true]{background:#fff;color:#000;font-weight:600}
+.si::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-left:7px;vertical-align:middle}
+.g{display:flex;flex-wrap:wrap;gap:8px}.d{color:var(--dim);font-size:14px;margin:0}
+::placeholder{color:#8a8a8a;opacity:1}
+#e{margin:10px 0 24px}#v-banco,#v-palabras{margin-top:24px}
+#ins{display:flex;align-items:center;gap:16px;justify-content:space-between;border-block:1px solid var(--line);padding:16px 0;margin-bottom:24px;color:var(--soft)}#ins button{flex:none;color:#fff}
+.c{background:var(--card);border-radius:12px;padding:16px 20px 18px;margin-bottom:12px}.c:focus-within{box-shadow:0 0 0 1px #fff}
+.c label{display:block;font-size:18px;font-weight:600;margin-bottom:6px}.c textarea{outline:0!important}
+.q{display:flex;align-items:center;gap:12px;margin-bottom:6px}.q label{flex:1;margin:0}#sb{flex:none;min-width:48px;padding:0 10px;font-size:21px;line-height:1}#sp{margin:4px 0 16px}#sp p{margin-bottom:10px}
+.coro{background:#fff;color:#000;border-radius:16px}.coro:focus-within{box-shadow:0 0 0 2px #000,0 0 0 4px #fff}.coro ::placeholder{color:#737373}
+#ba{position:sticky;top:0;z-index:1;background:#000;padding:10px 20px;margin:0 -20px 2px;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#ba::-webkit-scrollbar{display:none}#ba .s{flex:none;padding:0 13px}
+.q .k{flex:none;width:40px;height:44px;margin:-8px 0;border:0;border-radius:12px;background:none;font-size:20px;line-height:1}.q .k:disabled{opacity:.25;cursor:default}.q .k:last-child{margin-right:-10px}.ks{display:flex;flex:none}
+.ti{display:inline-flex;border-radius:12px;background:#ffffff1a;max-width:100%}.ti button{min-height:44px;border:0;background:none;padding:0 4px 0 14px;text-align:left;overflow-wrap:anywhere;font-weight:500}.ti button+button{flex:none;width:38px;padding:0;text-align:center;font-size:18px;color:inherit;opacity:.7}.ti.on{background:#fff;color:#000}.ti.on button{font-weight:600}.ti :focus-visible{outline-offset:-3px}
+#tl{margin-bottom:12px}#tl:empty{display:none}
+#to{position:fixed;inset:auto 20px calc(74px + env(safe-area-inset-bottom,0px));max-width:536px;margin:auto;background:#fff;color:#000;border-radius:12px;padding:4px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;z-index:3}#to button{border:0;background:none;font-weight:600;min-height:44px;text-decoration:underline}
+.w{display:grid}.w>*{grid-area:1/1;font-size:18px;line-height:1.65;padding:0;margin:0;white-space:pre-wrap;overflow-wrap:break-word;min-height:1.65em;letter-spacing:0}
+.w.n>*{padding-right:70px;min-height:3.3em}
+.w textarea{width:100%;height:100%;background:none;border:0;resize:none;overflow:hidden;display:block}
+.w div{color:transparent;pointer-events:none}.w p{margin:0;position:relative;min-height:1.65em}
+.w span{position:absolute;right:-70px;bottom:0;display:flex;gap:7px;align-items:center;height:1.65em}
+.w i{font-style:normal;font-size:15px;color:var(--dim)}.coro .w i{color:#525252}
+.w u{text-decoration:none;font-size:13px;font-weight:700;line-height:23px;width:23px;text-align:center;border-radius:6px;background:#fff;color:#000}
+.w u[data-k="1"]{background:#404040;color:#fff}.w u[data-k="2"]{background:none;color:#fff;box-shadow:inset 0 0 0 1px #a3a3a3}
+.coro u{background:#000;color:#fff}.coro u[data-k="1"]{background:#d4d4d4;color:#000}.coro u[data-k="2"]{background:none;color:#000;box-shadow:inset 0 0 0 1px #737373}
+#ge{margin-top:16px}#ge>p{margin-bottom:10px}#cat h3{font-size:16px;margin:18px 0 8px}
+.f{display:flex;gap:8px}.f button{flex:none}.f input{flex:1}label+.i{margin-top:8px}.i{width:100%;min-height:48px;background:#000;border:1px solid #ffffff33;border-radius:12px;padding:0 16px}.i:focus{outline:0;border-color:#fff}
+.pie{margin-top:20px}
+.r{display:flex;align-items:center;flex-wrap:wrap;background:var(--card);border-radius:12px;margin-top:8px}.r>label{display:flex;align-items:center;justify-content:center;width:54px;min-height:56px}.r input{width:22px;height:22px;margin:0;accent-color:#fff}
+.r .b{flex:1;border:0;background:none;text-align:left;padding:14px 4px 14px 0;white-space:pre-wrap;overflow-wrap:anywhere;min-height:56px}.r>.b:first-child{padding-left:20px}.r small{display:block;color:var(--dim);font-size:14px;margin-top:4px}.r.ya .b{color:#8a8a8a}.r.ya small{color:#8a8a8a}
+.el{width:100%;border:0;text-align:left;padding:0 18px 0 0}.el .n{flex:none;width:28px;height:28px;margin:0 14px;border-radius:50%;border:1px solid #737373;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}.el[aria-pressed=true]{background:#fff;color:#000}.el[aria-pressed=true] .n{background:#000;color:#fff;border-color:#000}.el[aria-pressed=true] small,.el[aria-pressed=true].ya .b{color:#525252}
+#ar{margin-top:16px;width:100%}#el{position:fixed;inset:auto 0 calc(59px + env(safe-area-inset-bottom,0px));z-index:2;background:#000;border-top:1px solid var(--line);padding:12px 20px}#el div{max-width:536px;margin:auto;display:flex;gap:8px;align-items:center}#el span{flex:1;font-weight:600}.eli main{padding-bottom:200px}
+.us{margin:-2px 0 8px}.coro .us{color:#525252}
+.r .m{width:50px;min-height:50px;border:0;background:none;font-size:22px}.r .g{flex-basis:100%;padding:0 20px 16px}
+#qg{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}#qp .s{padding:0 12px}
+#nav{position:fixed;inset:auto 0 0;background:#000;border-top:1px solid var(--line);padding:0 20px env(safe-area-inset-bottom,0px);z-index:2}#nav div{max-width:536px;margin:auto;display:flex}#nav button{flex:1;min-height:58px;margin-top:-1px;border:0;border-top:2px solid transparent;border-radius:0;background:none;color:var(--dim);font-size:16px;font-weight:600}#nav [aria-current=true]{color:#fff;border-color:#fff}
+dialog{width:100%;max-width:576px;max-height:88dvh;margin:auto auto 0;border:0;border-radius:16px 16px 0 0;background:var(--card);color:#fff;padding:22px 20px calc(24px + env(safe-area-inset-bottom,0px));overflow:auto}
+dialog::backdrop{background:#000b}.h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.h button{width:44px;height:44px;margin:-6px -12px -6px 0;border:0;background:none;font-size:24px;line-height:1}dialog .p,dialog .ancho{width:100%;margin-top:12px}dialog p{margin:0 0 12px;color:var(--soft)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#000;border-radius:12px;padding:14px 16px;margin:12px 0 0;font:15px/1.5 inherit;font-family:inherit;max-height:32dvh;overflow:auto}
+ol{margin:0 0 12px;padding-left:22px}
+</style></head><body>
+<header><b>Rincon Records</b><button class="p" id="bm">Enviar a David</button></header>
+<main>
+<h1 id="t">Idea nueva</h1><p class="d" id="e" role="status">Se guarda sola en este teléfono</p>
+
+<div id="v-letra">
+<section class="c"><h2 style="font-size:18px;margin-bottom:4px">Posibles títulos</h2><p class="d" style="margin-bottom:12px">Agrega los que se te ocurran. El que toques sale arriba en grande.</p><div class="g" id="tl"></div><form class="f" id="ft"><input class="i" id="it" maxlength="80" aria-label="Posible título" placeholder="Agrega un título" autocomplete="off"><button class="s">Agregar</button></form></section>
+<div id="ins" hidden><span>Ponla en tu pantalla de inicio antes de escribir.</span><button class="s" id="bi">Cómo</button></div>
+<div id="z0"></div>
+<div class="g" id="ba" role="group" aria-label="Ir a una parte"></div>
+<p class="d" style="margin:4px 0 12px">El número son las sílabas. Los renglones que riman llevan la misma letra.</p>
+<div id="z1"></div><div class="g" id="mb" role="group" aria-label="Agregar un bloque" style="margin:4px 0 16px"></div><div id="z2"></div>
+<div class="g pie"><button class="s" id="nu">Otra idea</button><button class="s" id="del">Eliminar idea</button></div>
+</div>
+
+<div id="v-banco" hidden><p class="d" id="ay" style="margin:-8px 0 16px" hidden>Toca las partes que quieras, en el orden en que van. Puedes cambiar de filtro y seguir eligiendo.</p><div class="g" id="qp" role="group" aria-label="Qué parte ver"></div><div class="g" id="qg" role="group" aria-label="Género y sentimiento" hidden></div><button class="p" id="ar">Crear canción con partes</button><div id="ql"></div><div class="g pie"><button class="s" id="pap"></button></div></div>
+
+<div id="v-palabras" hidden><form class="f" id="fw"><input class="i" id="iw" maxlength="120" aria-label="Anota palabras" placeholder="Anota una palabra" autocomplete="off"><button class="s">Añadir</button></form><div id="wl"></div></div>
+</main>
+<div id="el" hidden><div><span id="en" role="status"></span><button class="s" id="ec">Cancelar</button><button class="p" id="ek">Crear canción</button></div></div>
+<nav id="nav" aria-label="Secciones"><div><button class="s" data-v="letra">Letra</button><button class="s" data-v="banco">Banco</button><button class="s" data-v="palabras">Palabras</button></div></nav>
+
+<div id="to" role="status" hidden><span id="tt"></span><button id="tu">Deshacer</button></div>
+
+<dialog id="dm" aria-labelledby="hm"><div class="h"><h2 id="hm">Enviar mi letra</h2><button data-x aria-label="Cerrar">×</button></div>
+<label for="yo">¿Cómo te llamas?</label><input class="i" id="yo" maxlength="60" autocomplete="name" placeholder="Tu nombre o el de artista">
+<input type="text" id="web" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" hidden><pre id="pv"></pre><p id="nm" role="status" style="margin:12px 0 0;color:#fff"></p><button class="p" id="wa">Enviar</button><button class="s ancho" id="cp">Copiar la letra</button></dialog>
+
+<dialog id="di" aria-labelledby="hi"><div class="h"><h2 id="hi">Ponla como app</h2><button data-x aria-label="Cerrar">×</button></div>
+<p id="mu" hidden>En esta muestra todavía no se puede instalar. Así lo verá tu cliente:</p>
+<h3>iPhone</h3><ol><li>Abre el enlace en Safari</li><li>Toca Compartir</li><li>Toca “Agregar a inicio”</li></ol><h3>Android</h3><ol><li>Abre el enlace en Chrome</li><li>Toca los tres puntos</li><li>Toca “Agregar a la pantalla principal”</li></ol><p>Después ábrela siempre desde ese ícono, para que tu letra esté ahí.</p><button class="p" id="bo" hidden>Instalar ahora</button></dialog>
+
+<script>{
+const MUESTRA=false;
+const $=i=>document.getElementById(i),K='rola-v1',id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const el=(t,p={},...h)=>{const e=Object.assign(document.createElement(t),p);e.append(...h);return e};
+// clave, nombre, nombre en el Banco, texto de ayuda
+const P=[['idea','De qué trata','Todas','Extraño a alguien que ya no me contesta'],['intro','Intro','Intros','Una frase que los enganche'],['verso','Verso','Versos','Cuenta la historia: dónde estaban, qué pasó'],['coro','Coro','Coros','Lo que quieres que todos canten'],['puente','Puente','Puentes','Di algo que no has dicho todavía'],['outro','Outro','Outros','¿Cómo termina la canción?']];
+const TIPO=Object.fromEntries(P.map(p=>[p[0],p])),MUEVE=['verso','coro','puente'];
+const E=[['Amor','😍'],['Desamor','💔'],['Tristeza','😢'],['Nostalgia','🥹'],['Coraje','😡'],['Confianza','😎'],['Fiesta','🥳'],['Deseo','😏'],['Paz','😌']];
+const BASE=['Reguetón','Trap','Rap','House','Cumbiatón','Funk brasileño','R&B','Amapiano','Regional mexicano','Pop'];
+const G=[['Urbano',['Hip hop','Boom bap','Drill','Trap soul','Dembow','Reguetón romántico','Perreo','Dancehall','Reggae','Afrobeats','Rage','Hyperpop']],['Mexicano y latino',['Corridos','Corridos tumbados','Banda','Norteño','Sierreño','Mariachi','Ranchera','Cumbia','Salsa','Bachata','Merengue','Bolero','Balada']],['Electrónica',['Tech house','Deep house','Techno','EDM','Guaracha','Dubstep','Drum and bass','Jersey club','Lo-fi','Synthwave']],['Rock y otros',['Rock','Rock en español','Metal','Punk','Indie','Soul','Funk','Jazz','Blues','Gospel','Country','Clásica']]];
+// El intro siempre va primero y el outro al final; lo de en medio se acomoda
+const parte=(t,x='')=>({id:id(),t,x,usada:false}),arma=(...m)=>[parte('intro'),...m,parte('outro')];
+const nueva=(x={})=>({id:id(),v:3,idea:'',partes:arma(parte('verso'),parte('coro'),parte('puente')),titulo:'',titulos:[],referencia:'',generos:[],sentimientos:[],papelera:[],borrada:false,...x});
+const ejemplos=()=>[nueva({titulo:'Domingo sin ti',titulos:['Domingo sin ti','Ya no contestas','Café para dos'],idea:'Extraño a alguien que ya no me contesta',partes:arma(parte('verso','Te dejé el café en la mesa\npor si vuelves a pasar\ny me quedo en la promesa\nde que vas a regresar'),parte('coro','Y si llamas, yo contesto\naunque sea pa’ pelear\nque el silencio es lo molesto\nde no oírte respirar'),parte('verso'),parte('puente')),generos:['R&B'],sentimientos:['Desamor','Nostalgia']}),
+nueva({titulo:'Viernes otra vez',titulos:['Viernes otra vez'],idea:'Salir con los de siempre y olvidarme del trabajo',partes:[parte('intro','Ya es viernes, apaga el celular'),parte('coro','Que nadie se vaya temprano\nque apenas prendió la bocina\ncon todos mis primos y hermanos\nbailando hasta en la cocina'),parte('verso'),parte('outro')],generos:['Reguetón'],sentimientos:['Fiesta']}),
+nueva({titulo:'Sin pedir permiso',titulos:['Sin pedir permiso'],idea:'Empecé de abajo y nadie me regaló nada',partes:arma(parte('verso','Vengo de grabar en un cuarto\ncon un micro que era prestado\nme dijeron que no era pa’ tanto\ny mira hasta dónde he llegado'),parte('coro')),generos:['Trap'],sentimientos:['Coraje','Confianza']})];
+
+let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch{}
+if(!S||!Array.isArray(S.canciones)||!S.canciones.length){const l=MUESTRA?ejemplos():[nueva()];S={yo:'',actual:l[0].id,palabras:MUESTRA?['noche','coche','corazón','canción','frío'].map(p=>({p})):[],canciones:l}}
+const estrofas=s=>(s||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+// Convierte lo escrito en las muestras anteriores a bloques
+const pasa=o=>{if(o.v==3)return nueva(o);const n=nueva({id:o.id,idea:o.idea||'',referencia:o.referencia||'',generos:o.generos||[],sentimientos:o.sentimientos||[],borrada:!!o.borrada,...(o.clave?{clave:o.clave}:{})});
+n.titulos=[...new Set((o.titulo||'').split('\n').map(t=>t.trim()).filter(Boolean))];n.titulo=n.titulos[0]||'';
+const L=o.partes?o.partes.map(p=>[p.t=='final'?'outro':p.t,p.x.trim()]):P.slice(1).flatMap(([k])=>estrofas(o[k]).map(y=>[k,y])),une=k=>L.filter(l=>l[0]==k).map(l=>l[1]).filter(Boolean).join('\n\n');
+const m=L.filter(l=>MUEVE.includes(l[0])&&l[1]).map(([t,x])=>({...parte(t,x),usada:(o.usadas||[]).includes(t+'|'+x)}));for(const t of MUEVE)if(!m.some(p=>p.t==t))m.push(parte(t));
+n.partes=arma(...m);n.partes[0].x=une('intro');n.partes.at(-1).x=une('outro');n.papelera=(o.papelera||[]).map(p=>parte(p.k,p.y));return n};
+S.palabras??=[...new Set(S.canciones.flatMap(o=>Array.isArray(o.palabras)?o.palabras:[]))].map(p=>({p}));S.canciones=S.canciones.map(pasa);
+let c=S.canciones.find(x=>x.id==S.actual&&!x.borrada)||S.canciones.find(x=>!x.borrada);if(!c)S.canciones.push(c=nueva());
+let eli=null,vista='letra',en='',tt=0,verE=false,mas=false,bp='idea',bg='',be='',verG=false,verP=false,pide=null;
+
+const guarda=()=>{S.actual=c.id;try{localStorage.setItem(K,JSON.stringify(S));$('e').textContent='Guardada en este teléfono'}catch{$('e').textContent='No se pudo guardar. Copia tu letra antes de cerrar.'}};
+const emo=o=>o.sentimientos.map(s=>(E.find(e=>e[0]==s)||[])[1]).filter(Boolean).join('→'),escrito=o=>o.partes.filter(p=>p.x.trim());
+const nom=o=>(o.titulo||o.idea.trim()||escrito(o)[0]?.x.trim()||o.titulos[0]||'Sin título').split('\n')[0].slice(0,60);
+const vacia=o=>!o.idea.trim()&&!o.referencia.trim()&&!o.titulos.length&&!escrito(o).length&&!o.papelera.length,llena=o=>!o.borrada&&(!!(o.idea.trim()||o.referencia.trim()||o.titulos.length||o.generos.length||o.sentimientos.length)||escrito(o).length>0);
+// Una parte copiada a otra canción guarda en `de` de dónde salió; así se sabe qué ya se usó
+const usos=()=>{const u=new Map();for(const o of S.canciones)if(!o.borrada)for(const p of o.partes)for(const d of p.de||[])u.set(d,[...(u.get(d)||[]),o]);return u};
+const usadaEn=l=>l?.length?'Usado en '+[...new Set(l.map(o=>o.titulo||'una canción sin título'))].join(' y '):'';
+const nombres=o=>{const n={};return o.partes.map(p=>{n[p.t]=(n[p.t]||0)+1;return TIPO[p.t][1]+(o.partes.filter(q=>q.t==p.t).length>1?' '+n[p.t]:'')})};
+const aviso=(t,f)=>{clearTimeout(tt);$('tt').textContent=t;$('tu').onclick=()=>{f();$('to').hidden=true};$('to').hidden=false;tt=setTimeout(()=>{$('to').hidden=true},7000)};
+const chip=(t,on,f)=>{const b=el('button',{type:'button',className:'s',textContent:t});b.setAttribute('aria-pressed',!!on);b.addEventListener('click',()=>f(b));return b};
+const boton=(t,f,k='s')=>{const b=el('button',{type:'button',className:k,textContent:t});b.addEventListener('click',()=>f(b));return b};
+const seguro=(t,f)=>{const b=boton(t,()=>{if(b.dataset.si)return f();b.dataset.si=1;b.textContent='¿Seguro? Ya no vuelve'});b.addEventListener('blur',()=>{delete b.dataset.si;b.textContent=t});return b};
+
+// Desde la vocal fuerte de la última palabra hasta el final
+const NUM='cero uno dos tres cuatro cinco seis siete ocho nueve diez'.split(' ');
+const SIN=/^(d|m|t|todav|alegr|melod|fantas|hab|ten|quer|sab|pod|dec|sent|ven|hac)(i)(as?|an)$|^(r|fr|l|t|m|vac)(i)(os?)$/;
+const limpia=w=>{w=NUM[w]||w;w=w.replace(SIN,(m,a,_,b,d,__,f)=>(a||d)+'í'+(b||f));if(/[^aeiouáéíóú]?i?on$/.test(w)&&!/(ar|er)on$/.test(w)&&!/[áéíóú]/.test(w))w=w.replace(/on$/,'ón');if(/bien$/.test(w)&&!/[áéíóú]/.test(w))w=w.replace(/en$/,'én');return w.replace(/([qg])u(?=[eéií])/g,'$1')};
+const palabrasDe=s=>s.toLowerCase().normalize('NFC').match(/[a-záéíóúüñ]+|\d+/g)||[];
+const fin=s=>{let w=limpia(palabrasDe(s).pop()||'');if(!w)return'';const y=/[aeiou]y$/.test(w);if(y||w=='y')w=w.slice(0,-1)+'i';let i=w.search(/[áéíóú]/);if(i<0){const n=[...w.matchAll(/[iuü]*[aeo][iuü]*|[iuü]+/g)],m=n[n.length-(!y&&/[aeiouns]$/.test(w)&&n.length>1?2:1)];if(!m)return w;const j=m[0].search(/[aeo]/);i=m.index+(j<0?m[0].length-1:j)}return w.slice(i).normalize('NFD').replace(/[\u0301\u0308]/g,'')};
+// Junta la vocal final con la que sigue, como se canta
+const silabas=s=>{let n=0,antes='';for(let w of palabrasDe(s)){w=limpia(w).replace(/y(?![aeiouáéíóú])/g,'i');const k=(w.match(/[iuü]*[aeoáéíóú][iuü]*|[iuü]+/g)||[]).length;if(!k)continue;if(/[aeiouáéíóúü]$/.test(antes)&&/^h?(?![iu][aeoáéó])[aeiouáéíóú]|^i$/.test(w))n--;n+=k;antes=w}return n};
+
+const marca=(m,x)=>{const l=x.split('\n'),f=l.map(fin),r=new Map();for(const k of f)if(k&&!r.has(k)&&f.filter(z=>z==k).length>1)r.set(k,r.size);
+m.replaceChildren(...l.map((t,i)=>{const p=el('p',{textContent:t}),n=silabas(t);if(n){const s=el('span',{},el('i',{textContent:n}));if(r.has(f[i])){const k=r.get(f[i]),u=el('u',{textContent:String.fromCharCode(65+k%26)});u.dataset.k=k%3;s.append(u)}p.append(s)}return p}))};
+
+// Letra
+const cabeza=()=>{$('t').textContent=vista=='banco'?(verP?'Papelera':eli?'Elige partes':'Banco'):vista=='palabras'?'Palabras':c.titulo||'Idea nueva';$('e').hidden=vista!='letra';$('bm').hidden=vista!='letra';
+const N=nombres(c),ref=!!c.referencia.trim()||c.generos.length>0;[...c.partes.map((p,i)=>[p.id,N[i],!!p.x.trim()]),['referencia','Referencia',ref]].forEach(([k,n,si])=>{const b=$('pa-'+k);if(!b)return;b.setAttribute('aria-current',k==en);b.classList.toggle('si',si);b.setAttribute('aria-label',n+(si?', ya tiene algo':''))});
+$('c-referencia').hidden=en!='referencia';$('del').hidden=!llena(c);$('nu').hidden=!llena(c);
+const s=c.sentimientos,sb=$('sb');sb.textContent=emo(c)||'🙂';sb.style.opacity=s.length?1:.7;sb.setAttribute('aria-label','Sentimiento'+(s.length?': '+s.join(', luego '):''));sb.setAttribute('aria-expanded',verE);$('sp').hidden=!verE;$('st').textContent=!s.length?'¿Con qué sentimiento empieza?':s.length<2?'¿Y a dónde llega? Si es uno solo, déjalo así.':'Así va la canción. Toca uno para quitarlo.';E.forEach((e,i)=>$('se').children[i].setAttribute('aria-pressed',s.includes(e[0])))};
+const espejo=(m,x)=>m.replaceChildren(...x.split('\n').map(t=>el('p',{textContent:t})));
+const titulos=()=>$('tl').replaceChildren(...c.titulos.map(t=>{const a=boton(t,()=>{c.titulo=c.titulo==t?'':t;guarda();titulos();cabeza();[...$('tl').children].find(d=>d.firstChild.textContent==t)?.firstChild.focus()},''),x=boton('×',()=>{const o=c,i=o.titulos.indexOf(t),era=o.titulo;o.titulos=o.titulos.filter(z=>z!=t);if(era==t)o.titulo='';guarda();titulos();cabeza();aviso('Título quitado',()=>{o.titulos.splice(i,0,t);o.titulo=era;guarda();titulos();cabeza()})},'');a.setAttribute('aria-pressed',c.titulo==t);x.setAttribute('aria-label','Quitar el título '+t);return el('div',{className:'ti'+(c.titulo==t?' on':'')},a,x)}));
+const ponT=()=>{const t=$('it').value.trim();$('it').value='';if(!t)return;const ya=c.titulos.find(z=>z.toLowerCase()==t.toLowerCase());if(!ya)c.titulos.push(t);if(!c.titulo)c.titulo=ya||t;guarda();titulos();cabeza()};
+$('ft').addEventListener('submit',e=>{e.preventDefault();ponT()});
+const mueve=(p,d)=>{const l=c.partes,i=l.indexOf(p),j=i+d;if(!MUEVE.includes(l[j]?.t))return;const y=$('c-'+p.id).getBoundingClientRect().top;[l[i],l[j]]=[l[j],l[i]];guarda();bloques();cabeza();scrollBy(0,$('c-'+p.id).getBoundingClientRect().top-y);const b=[...$('c-'+p.id).querySelectorAll('.k')];(b[d<0?0:1].disabled?b[d<0?1:0]:b[d<0?0:1]).focus({preventScroll:true})};
+const quita=(p,n)=>{const o=c,i=o.partes.indexOf(p);o.partes.splice(i,1);if(p.x.trim())o.papelera.push(p);guarda();bloques();cabeza();aviso(n+(p.x.trim()?' está en la papelera del Banco':': bloque quitado'),()=>{if(p.x.trim()&&!o.papelera.includes(p))return;o.papelera=o.papelera.filter(z=>z!=p);o.partes.splice(Math.min(i,o.partes.length-1),0,p);guarda();if(vista=='letra'){bloques();cabeza()}else if(vista=='banco')banco()})};
+const bloques=()=>{const U=usos(),N=nombres(c),l=c.partes,B=l.map((p,i)=>{const x=el('textarea',{id:'x-'+p.id,rows:1,maxLength:3000,value:p.x,placeholder:TIPO[p.t][3],spellcheck:false}),m=el('div'),q=el('div',{className:'q'},el('label',{htmlFor:x.id,textContent:N[i]}));m.setAttribute('aria-hidden','true');marca(m,p.x);
+if(MUEVE.includes(p.t)){const k=(t,n,f,off)=>{const b=boton(t,f,'k');b.disabled=!!off;b.setAttribute('aria-label',n+' '+N[i]);return b};q.append(el('div',{className:'ks'},k('↑','Subir',()=>mueve(p,-1),i<2),k('↓','Bajar',()=>mueve(p,1),i>l.length-3),k('×','Quitar',()=>quita(p,N[i]))))}
+x.addEventListener('focus',()=>{if(en!=p.id){en=p.id;cabeza()}});x.addEventListener('input',()=>{p.x=x.value;marca(m,p.x);guarda();cabeza()});
+const us=usadaEn(U.get(p.id));return el('section',{className:'c '+p.t,id:'c-'+p.id},q,...(us?[el('p',{className:'d us',textContent:us})]:[]),el('div',{className:'w n'},m,x))});
+$('z1').replaceChildren(...B.slice(0,-1));$('z2').replaceChildren(B.at(-1),$('c-referencia'));
+$('ba').replaceChildren(...[...l.map((p,i)=>[p.id,N[i]]),['referencia','Referencia']].map(([k,n])=>Object.assign(boton(n,()=>{if(k=='referencia'&&en==k){en='';cabeza()}else ir(k)}),{id:'pa-'+k})))};
+$('mb').append(...MUEVE.map(t=>boton('+ '+TIPO[t][1],()=>{const p=parte(t);c.partes.splice(-1,0,p);guarda();bloques();ir(p.id)})));
+const generos=()=>{const l=[...new Set([...BASE,...c.generos])];const pon=(g)=>{c.generos=c.generos.includes(g)?c.generos.filter(x=>x!=g):[...c.generos,g];guarda();generos();cabeza()};
+const m=boton(mas?'Menos':'Más géneros',()=>{mas=!mas;generos()});m.setAttribute('aria-expanded',mas);$('mg').replaceChildren(...l.map(g=>chip(g,c.generos.includes(g),()=>pon(g))),m);$('cat').hidden=!mas;
+$('cl').replaceChildren(...G.flatMap(([n,v])=>[el('h3',{textContent:n}),el('div',{className:'g'},...v.map(g=>chip(g,c.generos.includes(g),()=>pon(g))))]))};
+const letra=()=>{$('x-idea').value=c.idea;espejo($('m-idea'),c.idea);$('x-referencia').value=c.referencia;espejo($('m-referencia'),c.referencia);titulos();bloques();generos();cabeza()};
+const ir=k=>{en=k;cabeza();const x=$('x-'+k),z=$('c-'+k),suave=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',b=$('pa-'+k);if(k!='referencia'){x.focus({preventScroll:true});x.setSelectionRange(x.value.length,x.value.length)}$('ba').scrollLeft=b.offsetLeft-$('ba').offsetLeft-20;z.style.scrollMarginTop=$('ba').offsetHeight+8+'px';z.scrollIntoView({block:'start',behavior:suave})};
+const cambia=v=>{ponT();$('to').hidden=$('el').hidden=true;document.body.classList.remove('eli');vista=v;if(v!='banco')verP=false;for(const n of ['letra','banco','palabras'])$('v-'+n).hidden=n!=v;for(const b of document.querySelectorAll('#nav button'))b.setAttribute('aria-current',b.dataset.v==v);if(v=='letra')letra();else{cabeza();v=='banco'?banco():palabras()}scrollTo(0,0)};
+const abre=(o,k)=>{c=o;en='';verE=false;guarda();cambia('letra');if(k)ir(k)};
+
+for(const [k,n,ph] of [['idea','¿De qué trata, en una frase?',P[0][3]],['referencia','Referencia','¿A qué canción se parece?']]){const x=el('textarea',{id:'x-'+k,rows:1,maxLength:3000,placeholder:ph,spellcheck:false}),m=el('div',{id:'m-'+k});m.setAttribute('aria-hidden','true');
+$(k=='idea'?'z0':'z2').append(el('section',{className:'c',id:'c-'+k},el('label',{id:'x-'+k+'-l',htmlFor:x.id,textContent:n}),el('div',{className:'w'},m,x)));
+x.addEventListener('input',()=>{c[k]=x.value;espejo(m,x.value);guarda();cabeza()})}
+{const q=el('div',{className:'q'});$('x-idea-l').before(q);q.append($('x-idea-l'),Object.assign(boton('🙂',()=>{verE=!verE;cabeza()}),{id:'sb'}))}
+$('x-idea-l').parentNode.after(el('div',{id:'sp',hidden:true},el('p',{id:'st',className:'d'}),el('div',{id:'se',className:'g'},...E.map(e=>chip(e[1]+' '+e[0],false,()=>{const v=c.sentimientos,ya=v.includes(e[0]);c.sentimientos=ya?v.filter(z=>z!=e[0]):[...v.slice(0,1),e[0]];if(!ya&&c.sentimientos.length==2)verE=false;guarda();cabeza()})))));
+const fg=el('form',{className:'f',style:'margin-top:16px'},el('input',{className:'i',id:'o',maxLength:40,placeholder:'¿Falta uno?'}),el('button',{className:'s',textContent:'Agregar'}));fg.firstChild.setAttribute('aria-label','Otro género');
+fg.addEventListener('submit',e=>{e.preventDefault();const g=$('o').value.trim();if(!g)return;const v=[...BASE,...G.flatMap(z=>z[1]),...c.generos].find(z=>z.toLowerCase()==g.toLowerCase())||g;if(!c.generos.includes(v))c.generos=[...c.generos,v];$('o').value='';guarda();generos();cabeza()});
+$('c-referencia').append(el('div',{id:'ge'},el('p',{className:'d',textContent:'¿Qué género te imaginas?'}),el('div',{id:'mg',className:'g'}),el('div',{id:'cat',hidden:true},el('div',{id:'cl'}),fg)));
+const otra=()=>{const v=S.canciones.find(o=>!o.borrada&&!llena(o)&&vacia(o));if(v)c=v;else S.canciones.unshift(c=nueva());en='';verE=false;guarda()};
+$('nu').addEventListener('click',()=>{otra();cambia('letra');$('x-idea').focus()});
+$('del').replaceWith(Object.assign((()=>{const b=boton('Eliminar idea',()=>{if(!b.dataset.si){b.dataset.si=1;b.textContent='¿Seguro? Se va a la papelera';return}delete b.dataset.si;b.textContent='Eliminar idea';c.borrada=true;otra();cambia('letra')});b.addEventListener('blur',()=>{delete b.dataset.si;b.textContent='Eliminar idea'});return b})(),{id:'del'}));
+
+// Banco: todo lo escrito, acomodado por parte, género y sentimiento
+const basura=()=>S.canciones.flatMap(o=>o.borrada?[[o,null]]:o.papelera.map(p=>[o,p]));
+const opciones=(f,t,quita)=>{const d=el('div',{className:'g',hidden:true},boton('Eliminar',quita)),m=boton('⋯',()=>{d.hidden=!d.hidden;m.setAttribute('aria-expanded',!d.hidden)},'m');m.setAttribute('aria-label','Opciones: '+t.slice(0,60));m.setAttribute('aria-expanded',false);f.append(m,d);return f};
+const usada=(f,t,on,fn,fija)=>{const q=el('input',{type:'checkbox',checked:!!on,disabled:!!fija}),l=el('label',{title:'Ya la usé'},q);q.setAttribute('aria-label','Ya la usé: '+t.slice(0,60));f.classList.toggle('ya',!!on);q.addEventListener('change',()=>{f.classList.toggle('ya',q.checked);fn(q.checked);guarda()});f.append(l)};
+const elige=(o,p,U)=>{const i=eli.indexOf(p),us=usadaEn(U.get(p.id)),b=boton('',()=>{eli=eli.includes(p)?eli.filter(z=>z!=p):[...eli,p];banco();$('e-'+p.id)?.focus({preventScroll:true})},'r el'+(us||p.usada?' ya':''));b.id='e-'+p.id;b.setAttribute('aria-pressed',i>=0);
+b.append(el('span',{className:'n',textContent:i<0?'':i+1}),el('span',{className:'b'},el('span',{textContent:p.x.trim()}),el('small',{textContent:[o.titulo||o.titulos[0],emo(o),us].filter(Boolean).join(' · ')})));return b};
+const fila=(o,p,U)=>{if(eli)return elige(o,p,U);const us=p?usadaEn(U.get(p.id)):'',f=el('div',{className:'r'}),y=p?p.x.trim():nom(o),b=boton('',()=>abre(o,p?.id),'b');b.append(el('span',{textContent:y}));const pie=[p&&(o.titulo||o.titulos[0]),emo(o),!p&&o.generos.join(', '),us].filter(Boolean).join(' · ');if(pie)b.append(el('small',{textContent:pie}));
+if(p)usada(f,y,p.usada||us,v=>{p.usada=v;if(S.sinUsadas)banco();else $('eu').hidden=false},us);f.append(b);
+return opciones(f,y,()=>{if(!p){o.borrada=true;if(c==o)otra()}else if(MUEVE.includes(p.t)){o.partes=o.partes.filter(z=>z!=p);o.papelera.push(p)}else{o.papelera.push(parte(p.t,p.x));p.x='';p.usada=false}guarda();banco()})};
+const vuelve=(o,p)=>{o.papelera=o.papelera.filter(z=>z!=p);if(MUEVE.includes(p.t))o.partes.splice(-1,0,p);else{const q=o.partes.find(z=>z.t==p.t);q.x=[q.x.trim(),p.x].filter(Boolean).join('\n\n')}};
+const banco=()=>{const U=usos(),gast=p=>p.usada||U.has(p.id);document.body.classList.toggle('eli',!!eli);$('el').hidden=$('ay').hidden=!eli;if(eli){const n=eli.length;$('en').textContent=n?n+(n==1?' parte':' partes'):'Ninguna';$('ek').disabled=!n}$('ar').hidden=!!eli||verP||!S.canciones.some(o=>llena(o)&&escrito(o).length);const nb=basura().length;if(!nb)verP=false;cabeza();$('pap').hidden=!nb||!!eli;$('pap').textContent=verP?'Salir de la papelera':'Papelera ('+nb+')';$('qp').hidden=verP;$('qg').hidden=verP||!verG;
+if(verP){$('ql').replaceChildren(...basura().map(([o,p])=>el('div',{className:'r'},el('div',{className:'b'},el('span',{textContent:p?p.x:nom(o)}),el('small',{textContent:p?TIPO[p.t][1]+' · '+nom(o):'Idea completa'})),el('div',{className:'g'},boton('Recuperar',()=>{if(p)vuelve(o,p);else o.borrada=false;guarda();banco()}),seguro('Borrar para siempre',()=>{if(p)o.papelera=o.papelera.filter(z=>z!=p);else S.canciones=S.canciones.filter(z=>z!=o);guarda();banco()})))));return}
+const todo=S.canciones.filter(llena),gs=[...new Set(todo.flatMap(o=>o.generos))],ss=E.filter(e=>todo.some(o=>o.sentimientos.includes(e[0])));if(!gs.includes(bg))bg='';if(!ss.some(e=>e[0]==be))be='';
+const L=todo.filter(o=>(!bg||o.generos.includes(bg))&&(!be||o.sentimientos.includes(be))),de=k=>k=='idea'?L.map(o=>[o,null]):L.flatMap(o=>escrito(o).filter(p=>p.t==k&&!(S.sinUsadas&&gast(p))).map(p=>[o,p])),fil=[bg,(E.find(e=>e[0]==be)||[])[1]].filter(Boolean).join(' ');
+const hayU=todo.some(o=>escrito(o).some(gast)),Q=chip(S.sinUsadas?'Usadas escondidas':'Esconder usadas',S.sinUsadas,()=>{S.sinUsadas=!S.sinUsadas;guarda();banco()});Q.id='eu';Q.hidden=!hayU;if(!hayU)S.sinUsadas=false;
+const R=chip(fil?'Referencia: '+fil:'Referencias',fil,()=>{verG=!verG;banco()});R.setAttribute('aria-expanded',verG);
+$('qp').replaceChildren(...P.map(p=>{const n=p[0]=='idea'?0:de(p[0]).length;return chip(p[2]+(n?' '+n:''),bp==p[0],()=>{bp=p[0];banco()})}),R,Q);
+$('qg').replaceChildren(...(gs.length||ss.length?[...gs.map(g=>chip(g,g==bg,()=>{bg=g==bg?'':g;banco()})),...ss.map(([s,m])=>chip(m+' '+s,s==be,()=>{be=s==be?'':s;banco()}))]:[el('p',{className:'d',textContent:'Aquí salen los géneros y sentimientos que pongas en tus ideas.'})]));
+const X=(bp=='idea'?(eli?P.slice(1):P):P.filter(p=>p[0]==bp)).map(p=>[p,de(p[0])]).filter(s=>s[1].length);
+$('ql').replaceChildren(...(X.length?X.flatMap(([p,v])=>[...(bp=='idea'?[el('h3',{textContent:p[0]=='idea'?'Ideas':p[2]})]:[]),...v.map(x=>fila(...x,U))]):[el('p',{style:'margin-top:24px',textContent:fil?'Todavía no hay nada aquí con '+fil+'.':'Lo que escribas en tus canciones se acomoda aquí.'})]))};
+$('ar').addEventListener('click',()=>{eli=[];verG=true;banco();scrollTo(0,0)});
+$('ec').addEventListener('click',()=>{eli=null;verG=false;banco()});
+$('ek').addEventListener('click',()=>{const copia=p=>({...parte(p.t,p.x.trim()),de:[p.id]}),junta=t=>{const l=eli.filter(p=>p.t==t);return{...parte(t,l.map(p=>p.x.trim()).join('\n\n')),de:l.map(p=>p.id)}};
+const n=eli.length,antes=c,o=nueva({partes:[junta('intro'),...eli.filter(p=>MUEVE.includes(p.t)).map(copia),junta('outro')]});S.canciones.unshift(o);eli=null;verG=false;abre(o);
+aviso('Canción creada con '+n+(n==1?' parte':' partes'),()=>{S.canciones=S.canciones.filter(z=>z!=o);if(c==o)c=antes;guarda();cambia('banco')})});
+$('pap').addEventListener('click',()=>{verP=!verP;banco();scrollTo(0,0)});
+
+// Palabras, juntas por rima
+const palabras=()=>{const g=new Map(),V=S.palabras.filter(w=>!w.borrada),B=S.palabras.filter(w=>w.borrada);for(const w of V)g.set(fin(w.p),[...(g.get(fin(w.p))||[]),w]);
+const una=w=>{const f=el('div',{className:'r'});usada(f,w.p,w.usada,v=>{w.usada=v});f.append(el('div',{className:'b'},el('span',{textContent:w.p})));return opciones(f,w.p,()=>{w.borrada=true;guarda();palabras()})};
+const vieja=w=>el('div',{className:'r'},el('div',{className:'b'},el('span',{textContent:w.p})),el('div',{className:'g'},boton('Recuperar',()=>{w.borrada=false;guarda();palabras()}),seguro('Borrar para siempre',()=>{S.palabras=S.palabras.filter(z=>z!=w);guarda();palabras()})));
+const Z=[...g],con=Z.filter(e=>e[1].length>1).sort((a,b)=>a[0].localeCompare(b[0],'es')),sol=Z.filter(e=>e[1].length<2).flatMap(e=>e[1]),h=t=>el('h3',{textContent:t});
+$('wl').replaceChildren(...(V.length?[]:[el('p',{textContent:'Anota las que te gusten. Se juntan solas las que riman.'})]),...con.flatMap(([k,l])=>[h('Terminan en -'+k),...l.map(una)]),...(sol.length?[h('Todavía sin pareja'),...sol.map(una)]:[]),...(B.length?[h('Eliminadas'),...B.map(vieja)]:[]))};
+$('fw').addEventListener('submit',e=>{e.preventDefault();for(const p of $('iw').value.split(/[\s,;.]+/).filter(Boolean)){const v=S.palabras.find(z=>z.p.toLowerCase()==p.toLowerCase());if(v)v.borrada=false;else S.palabras.push({p})}$('iw').value='';guarda();palabras()});
+
+// Mandar
+const texto=()=>{const N=nombres(c),otros=c.titulos.filter(t=>t!=c.titulo);return[c.idea.trim()&&'Trata de: '+c.idea.trim(),c.sentimientos.length&&'Sentimiento: '+c.sentimientos.join(' → '),c.generos.length&&'Género: '+c.generos.join(', '),c.referencia.trim()&&'Se parece a: '+c.referencia.trim(),otros.length&&(c.titulo?'Otros títulos: ':'Posibles títulos: ')+otros.join(', '),...c.partes.map((p,i)=>p.x.trim()&&'\n['+N[i]+']\n'+p.x.trim())].filter(Boolean).join('\n')};
+const envio=()=>{$('pv').textContent=texto()};
+const clave=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(n=>n.toString(16).padStart(2,'0')).join('');
+$('bm').addEventListener('click',()=>{ponT();$('yo').value=S.yo;$('nm').textContent='';$('wa').textContent=c.enviada?'Enviar otra vez':'Enviar';envio();$('dm').showModal()});
+$('wa').addEventListener('click',async()=>{const o=c,di=t=>{$('nm').textContent=t};
+if(!escrito(o).length)return di('Primero escribe aunque sea un verso o un coro.');
+if(!S.yo.trim()){di('Falta tu nombre, para que David sepa de quién es.');$('yo').focus();return}
+if(MUESTRA)return di('Esto es una muestra y no manda nada. Ya publicada, aquí le llega a David.');
+o.clave??=clave();guarda();$('wa').disabled=true;di('Enviando…');
+try{const r=await fetch('/api/letras',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:o.clave,name:S.yo,title:o.titulo,text:texto(),website:$('web').value})});if(!r.ok||!(await r.json()).ok)throw 0;
+o.enviada=Date.now();guarda();$('wa').textContent='Enviar otra vez';di('¡Listo! Ya le llegó a David. Si cambias algo, envíala otra vez y se actualiza.')}
+catch{di(navigator.onLine===false?'No tienes internet. Tu letra sigue guardada: envíala cuando vuelva.':'No se pudo enviar. Tu letra sigue guardada: intenta otra vez en un rato.')}
+$('wa').disabled=false});
+$('yo').addEventListener('input',()=>{S.yo=$('yo').value;guarda();envio()});
+$('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(texto());$('nm').textContent='Copiada. Pégala donde quieras.'}catch{$('nm').textContent='No se pudo copiar. Mantén el dedo sobre la letra y cópiala.'}});
+for(const d of document.querySelectorAll('dialog')){d.querySelector('[data-x]').addEventListener('click',()=>d.close());d.addEventListener('click',e=>{if(e.target===d)d.close()})}
+for(const b of document.querySelectorAll('#nav button'))b.addEventListener('click',()=>cambia(b.dataset.v));
+
+const app=matchMedia('(display-mode:standalone)').matches||navigator.standalone;$('ins').hidden=!!app;$('mu').hidden=!MUESTRA;
+$('bi').addEventListener('click',()=>$('di').showModal());
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();pide=e;$('bo').hidden=false});
+$('bo').addEventListener('click',()=>{pide?.prompt();$('di').close()});addEventListener('appinstalled',()=>{$('ins').hidden=true});
+if(!MUESTRA){navigator.serviceWorker?.register('sw.js',{scope:'/letras'}).catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}
+cambia('letra');
+}</script></body></html>
