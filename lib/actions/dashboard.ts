@@ -47,7 +47,7 @@ export async function createCreatorProfile(formData: FormData) {
         user_id: user.id,
         username,
         display_name: displayName,
-        bio: bio || `Perfil oficial de ${displayName}. Descubre mis próximas fechas y suscríbete a mis novedades.`,
+        bio: bio || null,
         avatar_url: null,
         social_links: {}
       } as any)

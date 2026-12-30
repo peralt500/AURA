@@ -17,13 +17,13 @@ export function Gallery({ items }: GalleryProps) {
         {sortedItems.map((item) => (
           <div 
             key={item.id} 
-            className="group relative aspect-square rounded-2xl overflow-hidden bg-neutral-800 border border-white/5"
+            className="group relative aspect-square rounded-2xl overflow-hidden bg-neutral-800"
           >
             {/* Si es un enlace de unplash u otro remoto, usa img o next/image si el dominio está configurado */}
             <img
               src={item.image_url}
               alt={item.caption || 'Galería'}
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+              className="w-full h-full object-cover"
               loading="lazy"
             />
             {item.caption && (

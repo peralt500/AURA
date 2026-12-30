@@ -77,7 +77,7 @@ export async function signUpUser(formData: FormData) {
       user_id: user.id,
       username,
       display_name: displayName,
-      bio: `¡Hola! Soy ${displayName}. Descubre mis enlaces, fechas y novedades aquí en AURA.`,
+      bio: null,
       avatar_url: null,
       social_links: {},
     } as any)
@@ -156,7 +156,7 @@ export async function signInWithPassword(formData: FormData) {
         user_id: data.user.id,
         username: suggestedUsername,
         display_name: displayName,
-        bio: `Perfil oficial de ${displayName} en AURA.`,
+        bio: null,
         avatar_url: null,
         social_links: {},
       } as any)

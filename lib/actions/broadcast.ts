@@ -18,36 +18,25 @@ function escapeHtml(text: string): string {
 }
 
 function buildEmailHtml(subject: string, body: string, unsubscribeUrl: string, fromName: string, fromEmail: string): string {
-  const safeBody = escapeHtml(body)
+  const safeSubject = escapeHtml(subject)
+  const safeName = escapeHtml(fromName)
   return `<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${subject}</title>
-  <style>
-    body { margin: 0; padding: 0; background-color: #0a0a0a; color: #f0f0f0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    .wrapper { max-width: 600px; margin: 0 auto; padding: 40px 20px; }
-    .card { background: #171717; border: 1px solid #262626; border-radius: 12px; padding: 32px; }
-    h1 { font-size: 22px; font-weight: 700; margin: 0 0 20px; color: #ffffff; }
-    p { font-size: 15px; line-height: 1.7; color: #a3a3a3; margin: 0 0 16px; }
-    .footer { margin-top: 32px; padding-top: 20px; border-top: 1px solid #262626; }
-    .footer p { font-size: 12px; color: #525252; margin: 4px 0; }
-    .footer a { color: #7c3aed; text-decoration: none; }
-  </style>
+  <title>${safeSubject}</title>
 </head>
-<body>
-  <div class="wrapper">
-    <div class="card">
-      <h1>${subject}</h1>
-      <p>${safeBody}</p>
-      <div class="footer">
-        <p>Recibes este correo porque te suscribiste a las novedades de <strong>${fromName}</strong>.</p>
-        <p>Remitente: <strong>${fromName}</strong> &lt;${fromEmail}&gt;</p>
-        <p>¿No quieres recibir más correos? <a href="${unsubscribeUrl}">Darte de baja</a></p>
-        <p>${fromName} · Enviado con Resend</p>
-      </div>
-    </div>
+<body style="margin:0;background:#ffffff;color:#111111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+  <div style="max-width:560px;margin:0 auto;padding:32px 20px;">
+    <p style="margin:0 0 24px;font-size:15px;font-weight:700;">${safeName}</p>
+    <h1 style="margin:0 0 16px;font-size:28px;line-height:1.2;">${safeSubject}</h1>
+    <p style="margin:0;font-size:16px;line-height:1.6;">${escapeHtml(body)}</p>
+    <p style="margin:40px 0 0;padding-top:20px;border-top:1px solid #dddddd;font-size:13px;line-height:1.6;color:#555555;">
+      Te llega porque tocaste "Avísame" en la página de ${safeName}.<br />
+      Lo manda ${safeName} (${escapeHtml(fromEmail)}).<br />
+      <a href="${unsubscribeUrl}" style="color:#111111;">Ya no quiero recibir correos</a>
+    </p>
   </div>
 </body>
 </html>`
