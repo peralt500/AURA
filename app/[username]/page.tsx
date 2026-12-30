@@ -8,9 +8,6 @@ import { getLabelArtists, LABEL } from '@/lib/label'
 import Link from 'next/link'
 import { Metadata } from 'next'
 
-// Sin esto Next guarda la respuesta y los cambios del artista tardan en verse.
-export const dynamic = 'force-dynamic'
-
 interface CreatorPageProps {
   params: {
     username: string

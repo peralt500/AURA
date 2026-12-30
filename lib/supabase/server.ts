@@ -50,5 +50,9 @@ export function createAdminClient() {
       persistSession: false,
       autoRefreshToken: false,
     },
+    // Next 14 guarda las lecturas por su cuenta; sin esto se ven datos viejos.
+    global: {
+      fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }),
+    },
   })
 }
