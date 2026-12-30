@@ -18,9 +18,9 @@ export default async function ManagedArtistPage({ params }: { params: { id: stri
   return (
     <>
       <div className="max-w-xl mx-auto px-5">
-        <Link href="/dashboard" className="h-12 inline-flex items-center gap-2 text-sm font-medium">
+        <Link href="/dashboard/rincon-records" className="h-12 inline-flex items-center gap-2 text-sm font-medium">
           <ArrowLeft className="w-4 h-4" />
-          Volver a mi panel
+          Volver a Rincon Records
         </Link>
       </div>
       <PanelHeader creator={creator} linkLabel="Ver su página" />

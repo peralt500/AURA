@@ -53,7 +53,7 @@ export async function addArtist(formData: FormData): Promise<{ id?: string; erro
       return { error: 'No se pudo agregar a la lista. Intenta de nuevo.' }
     }
 
-    revalidatePath('/dashboard')
+    revalidatePath('/dashboard/rincon-records')
     return { id }
   } catch (e: any) {
     return { error: e.message }
@@ -69,7 +69,7 @@ export async function setArtistVisible(artistId: string, visible: boolean): Prom
     const others = hidden.filter(id => id !== artistId)
     const { error } = await saveRoster(owner.id, owner.social_links, artists, visible ? others : [...others, artistId])
     if (error) return { error: error.message }
-    revalidatePath('/dashboard')
+    revalidatePath('/dashboard/rincon-records')
     return {}
   } catch (e: any) {
     return { error: e.message }

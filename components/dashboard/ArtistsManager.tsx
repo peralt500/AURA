@@ -5,10 +5,10 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Loader2, Plus } from 'lucide-react'
 import { addArtist, setArtistVisible } from '@/lib/actions/artists'
-import type { ManagedArtist } from '@/lib/label'
+import type { LabelArtist, ManagedArtist } from '@/lib/label'
 import { Notice, inputClass, primaryButton, secondaryButton } from './ui'
 
-export function ArtistsManager({ artists }: { artists: ManagedArtist[] }) {
+export function ArtistsManager({ owner, artists }: { owner: LabelArtist; artists: ManagedArtist[] }) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState('')
@@ -59,8 +59,17 @@ export function ArtistsManager({ artists }: { artists: ManagedArtist[] }) {
         {error && <Notice kind="error">{error}</Notice>}
       </form>
 
-      {artists.length > 0 && (
         <ul className="space-y-3">
+          <li className="rounded-xl bg-neutral-900 p-4 flex flex-wrap items-center gap-3">
+            <div className="w-12 h-12 rounded-lg overflow-hidden bg-neutral-800 shrink-0">
+              {owner.avatar_url && <img src={owner.avatar_url} alt="" className="w-full h-full object-cover" />}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="font-semibold">{owner.display_name}</p>
+              <p className="text-sm text-neutral-400">Se ve en la disquera</p>
+            </div>
+            <Link href="/dashboard" className={secondaryButton}>Editar</Link>
+          </li>
           {artists.map(artist => (
             <li key={artist.id} className="rounded-xl bg-neutral-900 p-4 flex flex-wrap items-center gap-3">
               <div className="w-12 h-12 rounded-lg overflow-hidden bg-neutral-800 shrink-0">
@@ -83,7 +92,6 @@ export function ArtistsManager({ artists }: { artists: ManagedArtist[] }) {
             </li>
           ))}
         </ul>
-      )}
     </div>
   )
 }

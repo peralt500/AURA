@@ -2,7 +2,6 @@ import { redirect } from 'next/navigation'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { DashboardTabs, OnboardingForm, PanelHeader } from '@/components/dashboard'
 import { getDashboardData } from '@/lib/dashboard-data'
-import { getManagedArtists, isLabelOwner } from '@/lib/label'
 import type { Creator } from '@/types/database'
 import type { Metadata } from 'next'
 
@@ -31,12 +30,10 @@ export default async function DashboardPage() {
 
   const creator = creatorData as unknown as Creator
 
-  const artists = isLabelOwner(user.id) ? await getManagedArtists(creator) : undefined
-
   return (
     <>
       <PanelHeader creator={creator} linkLabel="Ver mi página" />
-      <DashboardTabs creator={creator} artists={artists} {...await getDashboardData(creator.id)} />
+      <DashboardTabs creator={creator} {...await getDashboardData(creator.id)} />
     </>
   )
 }

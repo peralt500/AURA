@@ -2,13 +2,11 @@
 
 import { useState } from 'react'
 import { Creator, Fan, EventItem, GalleryItem, BroadcastLog } from '@/types/database'
-import type { ManagedArtist } from '@/lib/label'
 import { FansListTable } from './FansListTable'
 import { EventsManager } from './EventsManager'
 import { ProfileEditor } from './ProfileEditor'
 import { GalleryManager } from './GalleryManager'
 import { BroadcastEmailForm } from './BroadcastEmailForm'
-import { ArtistsManager } from './ArtistsManager'
 
 interface DashboardTabsProps {
   creator: Creator
@@ -17,11 +15,9 @@ interface DashboardTabsProps {
   galleryItems: GalleryItem[]
   broadcastLogs: BroadcastLog[]
   confirmedFansCount: number
-  /** Solo llega cuando quien entra es el dueño de la disquera. */
-  artists?: ManagedArtist[]
 }
 
-export function DashboardTabs({ creator, fans, events, galleryItems, broadcastLogs, confirmedFansCount, artists }: DashboardTabsProps) {
+export function DashboardTabs({ creator, fans, events, galleryItems, broadcastLogs, confirmedFansCount }: DashboardTabsProps) {
   const [activeTab, setActiveTab] = useState('page')
 
   // Todas quedan montadas para no perder lo que se está escribiendo al cambiar de pestaña.
@@ -47,12 +43,11 @@ export function DashboardTabs({ creator, fans, events, galleryItems, broadcastLo
       ),
     },
     { id: 'events', label: 'Conciertos', content: <EventsManager creatorId={creator.id} events={events} /> },
-    ...(artists ? [{ id: 'artists', label: 'Artistas', content: <ArtistsManager artists={artists} /> }] : []),
   ]
 
   return (
     <div className="max-w-xl mx-auto px-5 pb-48">
-      <nav aria-label="Partes de tu panel" className="flex justify-between sm:justify-start sm:gap-8 border-b border-white/15">
+      <nav aria-label="Partes de tu panel" className="flex gap-8 border-b border-white/15">
         {tabs.map(tab => (
           <button
             key={tab.id}
