@@ -1,5 +1,6 @@
 'use server'
 
+import { siteUrl } from '@/lib/site-url'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 
@@ -112,7 +113,7 @@ export async function signInWithMagicLink(formData: FormData) {
   const { error } = await supabase.auth.signInWithOtp({
     email,
     options: {
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/api/auth/callback`,
+      emailRedirectTo: `${siteUrl()}/api/auth/callback`,
     },
   })
 

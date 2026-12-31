@@ -1,5 +1,6 @@
 'use server'
 
+import { siteUrl as getSiteUrl } from '@/lib/site-url'
 import { getEditableCreatorId } from '@/lib/label'
 import { createAdminClient } from '@/lib/supabase/server'
 import { Resend } from 'resend'
@@ -96,7 +97,7 @@ export async function sendBroadcast(formData: FormData): Promise<BroadcastResult
 
   const resend = new Resend(process.env.RESEND_API_KEY)
   const fromEmail = process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev'
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+  const siteUrl = getSiteUrl()
   const isSandbox = fromEmail.includes('resend.dev')
 
   let totalSent = 0

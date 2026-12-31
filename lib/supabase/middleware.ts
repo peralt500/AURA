@@ -2,7 +2,17 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { Database } from '@/types/database'
 
+/** El dominio de la disquera: a secas abre Rincon Records; todo lo demás funciona igual. */
+const LABEL_HOSTS = ['delrinconrecords.com', 'www.delrinconrecords.com']
+
 export async function updateSession(request: NextRequest) {
+  const host = request.headers.get('host')?.split(':')[0].toLowerCase()
+  if (request.nextUrl.pathname === '/' && host && LABEL_HOSTS.includes(host)) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/rincon-records'
+    return NextResponse.rewrite(url)
+  }
+
   let supabaseResponse = NextResponse.next({
     request,
   })

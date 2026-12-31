@@ -1,5 +1,6 @@
 'use server'
 
+import { siteUrl } from '@/lib/site-url'
 import { createAdminClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { Resend } from 'resend'
@@ -15,7 +16,7 @@ const SAVED = '¡Listo! Ya estás en la lista.'
 /** Con el remitente de prueba (resend.dev) Resend no entrega correos a otras personas. */
 function canEmailFans() {
   const from = process.env.RESEND_FROM_EMAIL
-  return Boolean(process.env.RESEND_API_KEY && from && !from.includes('resend.dev') && process.env.NEXT_PUBLIC_SITE_URL)
+  return Boolean(process.env.RESEND_API_KEY && from && !from.includes('resend.dev'))
 }
 
 function escapeHtml(text: string) {
@@ -23,7 +24,7 @@ function escapeHtml(text: string) {
 }
 
 async function sendConfirmation(email: string, token: string, artistName: string): Promise<boolean> {
-  const url = `${process.env.NEXT_PUBLIC_SITE_URL}/api/confirm?token=${token}`
+  const url = `${siteUrl()}/api/confirm?token=${token}`
   const name = escapeHtml(artistName)
   try {
     const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
